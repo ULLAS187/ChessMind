@@ -4,5 +4,7 @@ import ts from "eslint-config-next/typescript";
 export default defineConfig([
   ...core,
   ...ts,
-  { ignores: ["playwright-report/**", "test-results/**"] },
+  {
+    ignores: ["playwright-report/**", "test-results/**", "public/stockfish/**"],
+  },
 ]);

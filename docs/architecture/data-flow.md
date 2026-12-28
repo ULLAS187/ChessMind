@@ -35,6 +35,29 @@ sequenceDiagram
 
 No player data is collected. The theme follows the system unless toggled for the current page.
 
+## Computer turns
+
+```mermaid
+sequenceDiagram
+    participant Table
+    participant Controller
+    participant Engine as UCI adapter
+    participant Worker as Stockfish WASM
+    Table->>Controller: Start computer game
+    Controller->>Engine: Initialize
+    Engine->>Worker: uci
+    Worker-->>Engine: uciok
+    Engine->>Worker: ucinewgame and isready
+    Worker-->>Engine: readyok
+    Controller->>Engine: Search on computer turn
+    Engine->>Worker: Options, initial position, moves and go
+    Worker-->>Engine: info lines and bestmove
+    Engine-->>Controller: Variation list and chosen move
+    Controller->>Table: Commit only for matching game, position and legal move
+```
+
+Loading and search run independently of board orientation and dialogs. A reset interrupts the worker. Failed searches leave the board intact for retry or local play. The browser can warn before unloading an active game. Export PGN to retain it.
+
 ## Future game loop
 
 ```mermaid

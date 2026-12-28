@@ -76,6 +76,7 @@ function record(move: Move) {
 
 export class Game {
   private board: Chess;
+  private readonly startingFen: string;
   private moves: ReturnType<typeof record>[] = [];
   private outcome: Outcome | null = null;
   private repetitions = new Map<string, number>();
@@ -83,6 +84,7 @@ export class Game {
 
   constructor(fen?: string) {
     this.board = fen === undefined ? new Chess() : position(fen);
+    this.startingFen = this.board.fen();
     this.adjudicate();
   }
 
@@ -149,6 +151,7 @@ export class Game {
     const legal = this.outcome ? [] : b.moves({ verbose: true });
     return {
       fen: b.fen(),
+      startingFen: this.startingFen,
       turn: b.turn(),
       check: b.inCheck(),
       outcome: this.outcome,
@@ -158,7 +161,11 @@ export class Game {
         .board()
         .flat()
         .filter((p) => p !== null),
-      legal: legal.map(({ from, to, promotion }) => ({ from, to, promotion })),
+      legal: legal.map(({ from, to, promotion }): Play => ({
+        from,
+        to,
+        promotion: promotion as Promotion | undefined,
+      })),
     };
   }
 

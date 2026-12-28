@@ -2,6 +2,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useStore } from "zustand";
 import {
+  Cpu,
   ArrowDownUp,
   Flag,
   Handshake,
@@ -11,19 +12,32 @@ import {
   Download,
   UsersRound,
 } from "lucide-react";
-import { side, type Position, type Color } from "@chessmind/chess-core";
+import { Game, side, type Position, type Color } from "@chessmind/chess-core";
 import { Board, Piece } from "./board";
+import { connectComputer } from "./computer";
 import { createMatch } from "./store";
 import { GameDialog, type Panel } from "./dialog";
 
-function Player({ color, position }: { color: Color; position: Position }) {
+const initialFen = new Game().snapshot().fen;
+
+function Player({
+  color,
+  position,
+  human,
+}: {
+  color: Color;
+  position: Position;
+  human?: Color;
+}) {
   const active = color === position.turn && !position.outcome;
   return (
     <div className="player">
       <span className={"avatar " + color}>
         <Piece color={color} type="k" />
       </span>
-      {side(color)}
+      {human
+        ? (human === color ? "You" : "Stockfish") + " · " + side(color)
+        : side(color)}
       {active && (
         <span className="turn">{position.check ? "In check" : "To move"}</span>
       )}
@@ -31,7 +45,13 @@ function Player({ color, position }: { color: Color; position: Position }) {
   );
 }
 
-function History({ position }: { position: Position }) {
+function History({
+  position,
+  waiting,
+}: {
+  position: Position;
+  waiting: boolean;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const moves = position.history;
   useEffect(() => {
@@ -72,7 +92,11 @@ function History({ position }: { position: Position }) {
             <circle cx="70" cy="35" r="2" fill="currentColor" />
           </svg>
           <strong>No moves yet</strong>
-          <p>Make a move to start the game.</p>
+          <p>
+            {waiting
+              ? "Waiting for the first move."
+              : "Make a move to start the game."}
+          </p>
         </div>
       ) : (
         <div className="moves" ref={ref}>
@@ -103,8 +127,27 @@ function History({ position }: { position: Position }) {
 export function Table() {
   const [store] = useState(createMatch);
   const match = useStore(store);
-  const { position } = match;
-  const [flipped, flip] = useState(false);
+  const { position, gameId, opponent, status } = match;
+  const computerTurn = !!opponent && opponent.human !== position.turn;
+  useEffect(() => connectComputer(store), [store, gameId]);
+  const unsaved =
+    position.history.length > 0 ||
+    !!position.outcome ||
+    position.startingFen !== initialFen;
+  useEffect(() => {
+    if (!unsaved) return;
+    function warn(event: BeforeUnloadEvent) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [unsaved]);
+  const [orientation, flip] = useState({ gameId: -1, flipped: false });
+  const flipped =
+    orientation.gameId === gameId
+      ? orientation.flipped
+      : opponent?.human === "b";
   const [panel, show] = useState<Panel | null>(null);
   const result = position.outcome;
   const winner =
@@ -116,32 +159,82 @@ export function Table() {
   const last = position.history.at(-1);
   return (
     <main className="play">
-      <section className="arena" aria-label="Local chess">
+      <section
+        className="arena"
+        aria-label={opponent ? "Computer chess" : "Local chess"}
+      >
         <div className="flex justify-between items-center">
-          <Player color={flipped ? "w" : "b"} position={position} />
-          <button className="flip" onClick={() => flip(!flipped)}>
+          <Player
+            human={opponent?.human}
+            color={flipped ? "w" : "b"}
+            position={position}
+          />
+          <button
+            className="flip"
+            onClick={() => flip({ gameId, flipped: !flipped })}
+          >
             <ArrowDownUp size={16} />
             Flip board
           </button>
         </div>
         <Board
+          locked={computerTurn}
           key={match.gameId}
           position={position}
           flipped={flipped}
           onPlay={(move, promote) => (promote ? show(move) : match.play(move))}
         />
-        <Player color={flipped ? "b" : "w"} position={position} />
+        <Player
+          human={opponent?.human}
+          color={flipped ? "b" : "w"}
+          position={position}
+        />
       </section>
       <aside>
         <div className="game-title">
-          <span>
-            <UsersRound size={23} />
-          </span>
+          <span>{opponent ? <Cpu size={23} /> : <UsersRound size={23} />}</span>
           <div>
-            <h1>Local game</h1>
-            <p>Two players</p>
+            <h1>{opponent ? "Stockfish 19" : "Local game"}</h1>
+            <p>
+              {opponent
+                ? opponent.level +
+                  " · " +
+                  opponent.moveTimeMs / 1000 +
+                  " s per move"
+                : "Two players"}
+            </p>
           </div>
         </div>
+        {!opponent ? (
+          <button className="computer" onClick={() => show("computer")}>
+            <Cpu size={17} />
+            Play computer
+          </button>
+        ) : (
+          !result && (
+            <div role="status" className="engine-status">
+              {status === "error" ? (
+                <>
+                  <strong>Stockfish unavailable</strong>
+                  <div className="flex gap-2 mt-2">
+                    <button onClick={() => match.reconnect(opponent)}>
+                      Retry
+                    </button>
+                    <button onClick={() => match.reconnect(null)}>
+                      Play locally
+                    </button>
+                  </div>
+                </>
+              ) : status === "loading" ? (
+                "Loading Stockfish…"
+              ) : status === "thinking" ? (
+                "Stockfish is thinking…"
+              ) : (
+                "Your turn"
+              )}
+            </div>
+          )
+        )}
         <div
           aria-live="polite"
           className={
@@ -156,13 +249,21 @@ export function Table() {
                 side(position.turn) +
                 (position.check ? " in check" : " to move")}
         </div>
-        <History position={position} />
+        <History position={position} waiting={computerTurn} />
         <div className="actions">
-          <button disabled={!!result} onClick={() => show("draw")}>
+          <button
+            disabled={
+              !!result || computerTurn || (!!opponent && !position.claim)
+            }
+            onClick={() => show("draw")}
+          >
             <Handshake size={18} />
             Draw
           </button>
-          <button disabled={!!result} onClick={() => show("resign")}>
+          <button
+            disabled={!!result || computerTurn}
+            onClick={() => show("resign")}
+          >
             <Flag size={17} />
             Resign
           </button>

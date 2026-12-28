@@ -26,3 +26,15 @@ Run `pnpm --filter @chessmind/chess-core test` for isolated rules checks. Root l
 4. Import FEN `7k/P7/8/8/8/8/8/7K w - - 0 1`. Move a7 to a8 and choose a knight. Expect a draw by insufficient material.
 5. Start fresh and play `1. f3 e5 2. g4 Qh4#`. Confirm Black wins and further moves are disabled. Start new games to test resignation, agreed draw and cancellation.
 6. Import PGN `1. Nf3 Nf6 2. Ng1 Ng8 3. Nf3 Nf6 4. Ng1 *`. Use Draw to declare Ng8 for threefold repetition. The game should end without playing the declared move.
+
+## Computer play
+
+Run `pnpm --filter @chessmind/engine test` for protocol tests. Root tests also check stale replies, illegal moves and the original local game. Playwright exercises the actual worker. For Firefox, run `pnpm --filter @chessmind/web exec playwright install firefox` and then `pnpm --filter @chessmind/web exec playwright test --browser=firefox` after building. CI runs Chromium.
+
+1. Open / without FastAPI. Select Play computer, Black, Expert and 3 seconds. Start a new game. Check that Black faces you and the computer moves first.
+2. Flip the board during search. Start another game in Local mode before the reply arrives. Confirm the fresh board remains unchanged.
+3. Try White at Casual and 0.2 seconds. Play e4 and check that one legal reply appears. Try Random. The board should face the assigned player.
+4. Block the worker script in browser developer tools before starting a computer game. Unblock and retry, or switch to local play. Confirm the position survives.
+5. Start a computer game as White. Import PGN `1. e4 *` and confirm Stockfish replies. Export before leaving. Browsers can suppress unload warnings, especially on mobile.
+
+See the [benchmark procedure](../../benchmarks/README.md) for actual MultiPV and timing checks.

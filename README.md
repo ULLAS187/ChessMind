@@ -4,7 +4,9 @@
 
 ChessMind aims to challenge players at their current level, explain mistakes using verified analysis and track improvement across games. Victories should come from good play. The opponent must never throw a game.
 
-**Phase 1 supports two players sharing one device.** Play by tapping, clicking, dragging or using the keyboard. Flip the board, choose promotions, inspect move history and import a FEN position or a single PGN game. Export PGN before refreshing or leaving the game. Moves stay in browser memory.
+**Phase 2 supports fixed-strength Stockfish and two local players.** Select **Play computer**, choose White, Black or Random, select a level and move time, then start. The single-threaded Stockfish 19 Lite worker runs on your device. Levels are uncalibrated. Computer strength stays fixed throughout the game.
+
+Play by tapping, clicking, dragging or using the keyboard. Flip the board, choose promotions, inspect move history and import a FEN position or a single PGN game. Export PGN before refreshing or leaving the game. Moves stay in browser memory.
 
 ## Run locally
 

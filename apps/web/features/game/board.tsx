@@ -31,10 +31,12 @@ type Drag = { from: Square; x: number; y: number; pointer: number };
 export function Board({
   position,
   flipped,
+  locked,
   onPlay,
 }: {
   position: Position;
   flipped: boolean;
+  locked: boolean;
   onPlay: (move: Play, promote: boolean) => void;
 }) {
   const [selected, select] = useState<Square | null>(null);
@@ -126,7 +128,7 @@ export function Board({
             ].join(" ")}
             tabIndex={square === focus ? 0 : -1}
             onFocus={() => setFocus(square)}
-            disabled={!!position.outcome}
+            disabled={locked || !!position.outcome}
             onPointerDown={(e) => {
               dragged.current = false;
               if (e.button !== 0 || !e.isPrimary || !movable(square)) return;

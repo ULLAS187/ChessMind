@@ -6,3 +6,4 @@ sys_architecture.md
 **/.venv
 **/test-results
 **/playwright-report
+apps/web/public/stockfish/

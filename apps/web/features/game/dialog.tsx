@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { X, Download } from "lucide-react";
 import { Game, side, type Play } from "@chessmind/chess-core";
 import { names, Piece } from "./board";
-import type { createMatch } from "./store";
+import type { Match } from "./store";
+import { Setup } from "./setup";
 
-export type Panel = "new" | "resign" | "draw" | "import" | "export" | Play;
-type Match = ReturnType<ReturnType<typeof createMatch>["getState"]>;
+export type Panel =
+  "computer" | "new" | "resign" | "draw" | "import" | "export" | Play;
 
 function ImportGame({ load }: { load: (game: Game) => void }) {
   const [format, setFormat] = useState<"PGN" | "FEN">("PGN");
@@ -82,6 +83,7 @@ export function GameDialog({
       ? "Promote pawn"
       : {
           new: "New game",
+          computer: "Play computer",
           resign: "Resign game",
           draw: "Draw game",
           import: "Import game",
@@ -141,22 +143,15 @@ export function GameDialog({
           ))}
         </div>
       )}
-      {panel === "new" && (
-        <>
-          <p>
-            Replace this game with the starting position? Unsaved moves will be
-            lost.
-          </p>
-          <button
-            className="primary"
-            onClick={() => {
-              replace(new Game());
-              close();
-            }}
-          >
-            Start new game
-          </button>
-        </>
+      {(panel === "new" || panel === "computer") && (
+        <Setup
+          initial={match.opponent}
+          computer={panel === "computer" || !!match.opponent}
+          start={(opponent) => {
+            replace(new Game(), opponent);
+            close();
+          }}
+        />
       )}
       {panel === "resign" && (
         <>
@@ -188,16 +183,20 @@ export function GameDialog({
               Claim draw · {position.claim}
             </button>
           )}
-          <p>Both players must agree to end the game in a draw.</p>
-          <button
-            className="primary"
-            onClick={() => {
-              finish("agree");
-              close();
-            }}
-          >
-            Both agree to draw
-          </button>
+          {!match.opponent && (
+            <>
+              <p>Both players must agree to end the game in a draw.</p>
+              <button
+                className="primary"
+                onClick={() => {
+                  finish("agree");
+                  close();
+                }}
+              >
+                Both agree to draw
+              </button>
+            </>
+          )}
         </>
       )}
     </dialog>

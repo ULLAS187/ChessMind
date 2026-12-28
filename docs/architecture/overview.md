@@ -14,6 +14,16 @@ Game history starts with the supplied FEN or standard position. Repetition keys 
 
 PGN import accepts one main line up to 100,000 characters. Replay checks legal moves and terminal results before replacing the current game. FEN validation checks syntax, kings, castling and en passant consistency without proving historical reachability. FEN cannot restore earlier repetitions. Exported PGN preserves the score. Imported non-board finishes show a generic result because the termination reason may be unknown. Variations and annotation fidelity are outside this phase.
 
+## Phase 2 engine integration
+
+The independent TypeScript package `@chessmind/engine` accepts a worker factory. Its `Engine` interface exposes initialization, search and cancellation without React, Zustand, FastAPI or chessboard imports. The adapter enforces one outstanding transaction. It waits for `uciok`, sends `ucinewgame` and `isready`, then waits for `readyok`. The default watchdog allows ten seconds for startup and ten seconds beyond the requested search time.
+
+A search sends Skill Level, MultiPV, the initial FEN, the full UCI move list and the search limits. The adapter accepts integer skill 0–20, MultiPV 1–32, time 1–30,000 ms and optional depth 1–128. It keeps the latest line per rank with raw UCI depth, score unit, signed value and principal variation. Different ranks can have different depths. The result exposes the engine's chosen move separately. The game requests three lines and plays only the reported bestmove after matching it against legal moves, including promotions. A position with fewer legal replies can return fewer lines.
+
+The web controller assigns Casual, Club and Expert to skills 0, 10 and 20. It samples Random once per new game. The selected time budget is 200, 500, 1,000 or 3,000 ms. Club and 500 ms are defaults. These are product settings without Elo calibration. Search outcomes can vary with timing and Stockfish skill selection.
+
+A new game, successful import, retry or local fallback changes the game identifier. The controller unsubscribes and terminates the old worker. Termination interrupts single-threaded WASM even during a blocking search. Results must still match the active game identifier and position snapshot. A timeout, worker error or illegal reply offers retry or local play with the same position. A finished game terminates the worker. Imports retain the selected opponent and side. Computer games allow draw claims, while mutual agreement is reserved for local games.
+
 ## System boundaries
 
 | Owner                    | Responsibility                                                     | First phase |
