@@ -1,0 +1,1 @@
+"""ChessMind local API."""

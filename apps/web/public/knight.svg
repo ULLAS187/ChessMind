@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 400">
+  <defs>
+    <pattern id="tiles" width="156" height="76" patternUnits="userSpaceOnUse">
+      <path fill="#649782" d="M0 0h78v38H0zM78 38h78v38H78z"/>
+    </pattern>
+    <linearGradient id="fade">
+      <stop stop-color="#103f36"/>
+      <stop offset="1" stop-color="#103f36" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <circle cx="314" cy="222" r="166" fill="#83b29a"/>
+  <g fill="none" stroke="#b1d9bc" opacity=".48">
+    <circle cx="314" cy="222" r="188"/>
+    <circle cx="314" cy="222" r="216"/>
+    <circle cx="314" cy="222" r="248"/>
+  </g>
+  <path fill="#326654" d="M0 286h540v114H0z"/>
+  <path fill="url(#tiles)" transform="translate(44 286) skewX(-35)" d="M0 0H660V114H0z"/>
+  <path fill="url(#fade)" d="M0 0h155v400H0z"/>
+  <ellipse cx="351" cy="351" rx="159" ry="17" fill="#092f29" opacity=".8"/>
+  <g fill="#ffefd0" stroke="#102f29" stroke-width="6" stroke-linejoin="round">
+    <path fill="#193d33" d="M288 78Q448 91 422 302H292Z"/>
+    <path d="M236 302C235 239 311 236 302 181L267 198L226 227L194 215L185 192L231 128L226 119L257 98L252 58L286 81L305 51L314 90Q395 114 390 302Z"/>
+    <path fill="#cfb891" stroke="none" d="M307 90Q390 124 387 299H305C337 220 382 171 307 90M224 222L212 211L263 177L314 153L304 176L266 194Z"/>
+    <path fill="#163f35" d="M254 142L275 130L263 148Z"/>
+    <path fill="none" stroke-linecap="round" d="M204 193l5-6M221 206l12-8M303 180l13-21"/>
+    <path d="M227 296H401Q413 296 413 308T401 320H227Q215 320 215 308T227 296Z"/>
+    <path d="M232 320H396Q425 328 425 350H203Q203 328 232 320Z"/>
+    <path fill="#cfb891" stroke="none" d="M339 299H400Q410 299 410 308T400 317H339ZM334 323H396Q418 329 421 347H355Z"/>
+  </g>
+</svg>

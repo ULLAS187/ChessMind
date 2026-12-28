@@ -1,0 +1,16 @@
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.venv/
+__pycache__/
+*.py[cod]
+.*_cache/
+.env*
+!.env.example
+playwright-report/
+test-results/
+coverage/
+*.sqlite*
+*.db
+.DS_Store

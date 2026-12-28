@@ -1,0 +1,22 @@
+{
+  "name": "chessmind",
+  "private": true,
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @chessmind/web dev",
+    "api": "uv run --project apps/api uvicorn app.main:app --app-dir apps/api --host 127.0.0.1 --reload --reload-dir apps/api/app",
+    "build": "pnpm --filter @chessmind/web build",
+    "lint": "pnpm --filter @chessmind/web lint && uv run --project apps/api ruff check apps/api",
+    "typecheck": "pnpm --filter @chessmind/web typecheck && uv run --directory apps/api mypy app tests",
+    "test": "pnpm --filter @chessmind/web test && uv run --directory apps/api pytest",
+    "e2e": "pnpm --filter @chessmind/web e2e",
+    "format": "prettier --write . && uv run --project apps/api ruff format apps/api",
+    "format:check": "prettier --check . && uv run --project apps/api ruff format --check apps/api"
+  },
+  "devDependencies": {
+    "prettier": "^3.6.0"
+  }
+}

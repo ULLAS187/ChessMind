@@ -1,0 +1,135 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --paper: #f6f8f5;
+  --ink: #142c26;
+  --muted: #50655f;
+  --line: #d6dfda;
+  --ok: #166447;
+  --alert: #934211;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+body {
+  background: light-dark(var(--paper), #111b19);
+  color: light-dark(var(--ink), #eef6ee);
+  font-family: Arial, Helvetica, sans-serif;
+  --border: light-dark(var(--line), #344840);
+}
+.wrap {
+  width: min(1040px, 90%);
+  margin: auto;
+}
+header {
+  border-bottom: 1px solid var(--border);
+}
+header .wrap {
+  height: 80px;
+}
+button {
+  border: 1px solid var(--border);
+  padding: 10px 15px;
+  border-radius: 9px;
+  cursor: pointer;
+  background: light-dark(white, #1c2b26);
+}
+button:hover {
+  background: light-dark(#e7efe9, #294239);
+}
+button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+.theme {
+  padding: 10px;
+  display: grid;
+}
+.theme svg {
+  grid-area: 1/1;
+}
+.theme svg:first-child {
+  color: light-dark(transparent, currentColor);
+}
+.theme svg:last-child {
+  color: light-dark(currentColor, transparent);
+}
+.hero {
+  margin: clamp(24px, 4vw, 48px) 0;
+  background: #103f36 url("/knight.svg") no-repeat right bottom;
+  background-size: auto 100%;
+  border-radius: 20px;
+  padding: clamp(36px, 5vw, 60px);
+  color: #fff9e9;
+}
+.hero p {
+  color: #d0ead6;
+  font-size: 14px;
+}
+h1 {
+  font:
+    normal clamp(42px, 5.3vw, 64px)/1.02 Georgia,
+    serif;
+  letter-spacing: -0.045em;
+  margin-top: 24px;
+}
+.services {
+  padding-bottom: 48px;
+}
+ul,
+li {
+  border-bottom: 1px solid var(--border);
+}
+ul {
+  border-top: 1px solid var(--border);
+  border-bottom: 0;
+}
+.muted {
+  color: light-dark(var(--muted), #acc4ba);
+}
+.status {
+  margin-left: auto;
+  color: light-dark(var(--ok), #9ee3bc);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+}
+.status::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: light-dark(#269568, currentColor);
+  box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 9%, transparent);
+}
+.unavailable {
+  color: light-dark(var(--alert), #ffbe87);
+}
+.unavailable::before {
+  background: currentColor;
+}
+@media (max-width: 900px) {
+  .hero {
+    background-size: 54% auto;
+  }
+}
+@media (max-width: 680px) {
+  header .wrap {
+    height: 68px;
+  }
+  .hero {
+    padding: 28px 24px min(60vw, 270px);
+    background-size: min(88%, 380px) auto;
+  }
+  h1 {
+    font-size: clamp(30px, 9vw, 48px);
+    margin-top: 14px;
+  }
+}
