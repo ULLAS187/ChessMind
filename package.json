@@ -9,12 +9,13 @@
     "dev": "pnpm --filter @chessmind/web dev",
     "api": "uv run --project apps/api uvicorn app.main:app --app-dir apps/api --host 127.0.0.1 --reload --reload-dir apps/api/app",
     "build": "pnpm --filter @chessmind/web build",
-    "lint": "pnpm --filter @chessmind/evaluation lint && pnpm --filter @chessmind/engine lint && pnpm --filter @chessmind/chess-core lint && pnpm --filter @chessmind/web lint && uv run --project apps/api ruff check apps/api",
-    "typecheck": "pnpm --filter @chessmind/evaluation typecheck && pnpm --filter @chessmind/engine typecheck && pnpm --filter @chessmind/chess-core typecheck && pnpm --filter @chessmind/web typecheck && uv run --directory apps/api mypy app tests",
-    "test": "pnpm --filter @chessmind/evaluation test && pnpm --filter @chessmind/engine test && pnpm --filter @chessmind/chess-core test && pnpm --filter @chessmind/web test && uv run --directory apps/api pytest",
+    "lint": "pnpm --filter @chessmind/adaptive-engine lint && pnpm --filter @chessmind/evaluation lint && pnpm --filter @chessmind/engine lint && pnpm --filter @chessmind/chess-core lint && pnpm --filter @chessmind/web lint && uv run --project apps/api ruff check apps/api",
+    "typecheck": "pnpm --filter @chessmind/adaptive-engine typecheck && pnpm --filter @chessmind/evaluation typecheck && pnpm --filter @chessmind/engine typecheck && pnpm --filter @chessmind/chess-core typecheck && pnpm --filter @chessmind/web typecheck && uv run --directory apps/api mypy app tests",
+    "test": "pnpm --filter @chessmind/adaptive-engine test && pnpm --filter @chessmind/evaluation test && pnpm --filter @chessmind/engine test && pnpm --filter @chessmind/chess-core test && pnpm --filter @chessmind/web test && uv run --directory apps/api pytest",
     "e2e": "pnpm --filter @chessmind/web e2e",
     "format": "prettier --write . && uv run --project apps/api ruff format apps/api",
-    "format:check": "prettier --check . && uv run --project apps/api ruff format --check apps/api"
+    "format:check": "prettier --check . && uv run --project apps/api ruff format --check apps/api",
+    "simulate": "pnpm --filter @chessmind/adaptive-engine exec tsc index.ts --target es2022 --module commonjs --skipLibCheck --outDir ../../benchmarks/.simulation_cache && node benchmarks/adaptive.mjs"
   },
   "devDependencies": {
     "prettier": "^3.6.0"

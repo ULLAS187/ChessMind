@@ -1,6 +1,6 @@
-# Stockfish worker response times
+# ChessMind benchmarks
 
-## Phase 2 results
+## Phase 2 Stockfish worker response times
 
 The [recorded run](stockfish-19-lite.json) used Chromium 161.0.8219.4 in headless mode on an AMD Ryzen 7 250 under WSL2, Linux 6.18.33.2. One Stockfish 19 Lite single-threaded worker took 182.4 ms from initialization to UCI readiness. With a 500 ms budget, 15 measured searches returned a median of 500.6 ms and a nearest-rank p95 of 502.8 ms. The p95 is the maximum for this small sample.
 
@@ -22,3 +22,19 @@ pnpm --filter @chessmind/web start -p 3200
 ```
 
 Run `pnpm --filter @chessmind/web exec node scripts/benchmark.mjs` in a second terminal. The script prints hardware, browser version, raw timings and summary statistics. Stop the server with Ctrl+C.
+
+## Phase 4 controller comparison
+
+After the locked install, run `pnpm --silent simulate` from the root. The [simulation](adaptive.mjs) compiles the standalone controller with workspace TypeScript and emits per-turn JSON. The results below use seed 4231. Rerunning with identical inputs produced byte-identical output.
+
+Each scenario uses 16 synthetic human moves with 32 legal choices, balanced material, high search confidence and no tactical or recapture flags. Good moves lose 0–19 cp and one estimated percentage point. Blunders lose 200–219 cp and 45 points. The recovery sequence starts with four blunders followed by twelve good moves.
+
+| Scenario   | Fixed Club skill throughout | Adaptive target after 4 | After 8 | After 16 | Final depth limit |
+| ---------- | --------------------------: | ----------------------: | ------: | -------: | ----------------: |
+| Strong     |                          10 |                   11.80 |   14.93 |    20.00 |                18 |
+| Struggling |                          10 |                    6.27 |    2.27 |     0.00 |                 8 |
+| Recovering |                          10 |                    6.27 |    4.18 |     8.15 |                12 |
+
+Fixed Club always requests skill 10 and three lines. Adaptive Club starts at target 10 and requests skill 20 with four lines. Its depth cap and selection policy vary. The target and Stockfish skill use separate scales.
+
+To isolate selection, each turn supplies the same three synthetic depth-eight scores of +200, +175 and +135 cp. The selection seed is 4231 plus the zero-based turn index. The struggling scenario used the wider forgiveness margin once. The others never exceeded the normal gap. These fixtures exercise controller behavior only. They provide no engine strength calibration, human outcomes or win rates.

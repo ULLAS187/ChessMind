@@ -737,3 +737,54 @@ dialog p[role="alert"] {
   font-size: 14px;
   font-weight: 600;
 }
+.play .difficulty {
+  padding: 2px 0;
+  gap: 6px;
+  color: var(--brand);
+  font-size: 14px;
+  border: 0;
+  background: transparent;
+  font-variant-numeric: tabular-nums;
+}
+.play .difficulty:hover {
+  text-decoration: underline;
+}
+.play .mode-help {
+  font-weight: 400;
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+.difficulty-log {
+  font-variant-numeric: tabular-nums;
+}
+.difficulty-log .difficulty-stat {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  font-size: 14px;
+}
+.difficulty-log meter {
+  display: block;
+  width: 100%;
+  height: 16px;
+  accent-color: var(--brand);
+}
+.difficulty-log h3 {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.difficulty-log ol {
+  overflow: auto;
+  max-height: 36svh;
+  font-size: 14px;
+}
+.difficulty-log li {
+  padding: 10px 4px;
+  border-top: 1px solid var(--border);
+}
+.difficulty-log li p {
+  margin: 3px 0;
+}
+.difficulty-log small {
+  color: var(--subtle);
+}

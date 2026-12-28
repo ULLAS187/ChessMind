@@ -48,3 +48,11 @@ Run `pnpm --filter @chessmind/evaluation test` for known positions, score normal
 3. Close the dialog and play d8 to h4. Confirm checkmate. Inspect Qh4# and check that analysis shows a terminal position without a numerical centipawn loss.
 4. Start a fresh local game. Play e4 and c5 quickly. Both moves should receive grades. Open each move to compare the mover-relative change against the White-perspective scores.
 5. To exercise retry, block the Stockfish JS request before the first local move. Play another move while analysis is unavailable. Unblock the request and select Retry analysis. Both grades should appear without resetting the board.
+
+## Adaptive opponent
+
+Run `pnpm --filter @chessmind/adaptive-engine test` for estimator, stability and selection tests. Root tests include draw prevention, report ordering, delayed analysis, failure recovery and fixed versus adaptive requests. Run `pnpm simulate` for the [seeded comparison](../../benchmarks/README.md#phase-4-controller-comparison).
+
+1. Select Play computer, White, Adaptive and Club. Start at 10.00 / 20. Play e4 and wait for the reply. Select the adaptive target. Check the two history entries, move quality, confidence and depth. Exact moves and estimates can vary.
+2. Import PGN `1. f3 e5 *` in adaptive mode. Confirm the target resets and imported moves receive no difficulty entries. Play g2 to g4. Expect Qh4#, a lower target and a forced mate explanation.
+3. Start another game in Fixed mode. Confirm the level and move time replace the adaptive control. Start as Black to check that Stockfish moves first.

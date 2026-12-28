@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Cpu, UsersRound } from "lucide-react";
-import { levels, type Opponent } from "./store";
+import { presets } from "@chessmind/adaptive-engine";
+import type { Opponent } from "./store";
 
 export function Setup({
   initial,
@@ -12,6 +13,7 @@ export function Setup({
   start: (opponent: Opponent | null) => void;
 }) {
   const [bot, setBot] = useState(computer);
+  const [adaptive, setAdaptive] = useState(initial?.adaptive ?? false);
   const [color, setColor] = useState<"w" | "b" | "random">(
     initial?.human ?? "w",
   );
@@ -51,9 +53,28 @@ export function Setup({
             </div>
           </fieldset>
           <fieldset>
-            <legend>Stockfish level</legend>
+            <legend>Difficulty</legend>
             <div>
-              {(Object.keys(levels) as Opponent["level"][]).map((l) => (
+              <button
+                aria-pressed={!adaptive}
+                onClick={() => setAdaptive(false)}
+              >
+                Fixed
+              </button>
+              <button aria-pressed={adaptive} onClick={() => setAdaptive(true)}>
+                Adaptive
+              </button>
+            </div>
+            {adaptive && (
+              <p className="mode-help">
+                Strength changes gradually with your recent moves.
+              </p>
+            )}
+          </fieldset>
+          <fieldset>
+            <legend>{adaptive ? "Starting level" : "Stockfish level"}</legend>
+            <div>
+              {(Object.keys(presets) as Opponent["level"][]).map((l) => (
                 <button
                   key={l}
                   aria-pressed={level === l}
@@ -92,6 +113,7 @@ export function Setup({
                         : "b"
                       : color,
                   level,
+                  adaptive,
                   moveTimeMs: time,
                 }
               : null,

@@ -72,7 +72,26 @@ flowchart LR
     Report --> History[History and alternative diagram]
 ```
 
-The playing worker uses the chosen skill. The analysis worker uses the same full-strength settings for both sides. No score feeds back into opponent selection.
+The analysis worker uses the same full-strength settings for both sides. Fixed play uses the chosen skill independently of analysis.
+
+## Adaptive turns
+
+```mermaid
+flowchart LR
+    Move[Live human move] --> Pending[Pending human plies]
+    Report[Analysis report] --> Pending
+    Pending -->|In order, once per ply| Estimate[Quality and confidence]
+    Estimate --> Target[Bounded target]
+    Target --> Search[Playing worker]
+    Search --> Lines[Legal lines and draw checks]
+    Lines --> Policy[Seeded selection]
+    Target --> Policy
+    Policy --> Core[Chess core]
+    Estimate --> Log[Difficulty history]
+    Policy --> Log
+```
+
+After 850 ms or an analysis failure the playing worker uses the last available target. Imported moves receive analysis but never enter the estimate. Replacement clears the session and cancels outstanding work. Retry preserves the session and can fill missing reports without counting earlier moves twice.
 
 ## Future game loop
 

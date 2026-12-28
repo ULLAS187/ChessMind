@@ -18,9 +18,9 @@ PGN import accepts one main line up to 100,000 characters. Replay checks legal m
 
 The independent TypeScript package `@chessmind/engine` accepts a worker factory. Its `Engine` interface exposes initialization, search and cancellation without React, Zustand, FastAPI or chessboard imports. The adapter enforces one outstanding transaction. It waits for `uciok`, sends `ucinewgame` and `isready`, then waits for `readyok`. The default watchdog allows ten seconds for startup and ten seconds beyond the requested search time.
 
-A search sends Skill Level, MultiPV, the initial FEN, the full UCI move list and the search limits. The adapter accepts integer skill 0–20, MultiPV 1–32, time 1–30,000 ms and optional depth 1–128. It keeps the latest line per rank with raw UCI depth, score unit, signed value and principal variation. Different ranks can have different depths. The result exposes the engine's chosen move separately. The game requests three lines and plays only the reported bestmove after matching it against legal moves, including promotions. A position with fewer legal replies can return fewer lines.
+A search sends Skill Level, MultiPV, the initial FEN, the full UCI move list and the search limits. The adapter accepts integer skill 0–20, MultiPV 1–32, time 1–30,000 ms and optional depth 1–128. It keeps the latest line per rank with raw UCI depth, score unit, signed value and principal variation. Different ranks can have different depths. The result exposes the engine's chosen move separately. Fixed mode requests three lines and plays only the reported bestmove after matching it against legal moves, including promotions. A position with fewer legal replies can return fewer lines.
 
-The web controller assigns Casual, Club and Expert to skills 0, 10 and 20. It samples Random once per new game. The selected time budget is 200, 500, 1,000 or 3,000 ms. Club and 500 ms are defaults. These are product settings without Elo calibration. Search outcomes can vary with timing and Stockfish skill selection.
+The fixed controller assigns Casual, Club and Expert to skills 0, 10 and 20. It samples Random once per new game. The selected time budget is 200, 500, 1,000 or 3,000 ms. Club and 500 ms are defaults. These are product settings without Elo calibration. Search outcomes can vary with timing and Stockfish skill selection.
 
 A new game, successful import, retry or local fallback changes the game identifier. The controller unsubscribes and terminates the old worker. Termination interrupts single-threaded WASM even during a blocking search. Results must still match the active game identifier and position snapshot. A timeout, worker error or illegal reply offers retry or local play with the same position. A finished game terminates the worker. Imports retain the selected opponent and side. Computer games allow draw claims, while mutual agreement is reserved for local games.
 
@@ -31,6 +31,12 @@ The TypeScript workspace `@chessmind/evaluation` consumes the engine interface a
 The browser creates a separate Stockfish worker for analysis on the first move or a nonstandard starting position. A single queue processes one search at a time, gives recent moves priority and reuses adjacent scores by ply within the same game. An imported main line fills in from the end. New moves can arrive while a search is running. Each score stays attached to its own ply. Replacing a game, retrying or leaving the page cancels the old connection. An ended game releases the analysis worker after completing pending reports.
 
 Analysis failures leave the game and playing worker operational. Retry starts a new analysis pass. Move reports and scores exist only in browser memory. The summary follows the latest human move in computer play and the latest move in local play. Both sides remain inspectable in history. The optional alternative diagram uses the board before that move and cannot alter play. See [scoring and confidence](../algorithms/move-classification.md).
+
+## Phase 4 adaptive opponent
+
+The standalone TypeScript package `@chessmind/adaptive-engine` takes move evidence and legal candidates as data. It owns the [rolling estimate](../algorithms/adaptive-difficulty.md), target limits, search settings and [seeded selection](../algorithms/opponent-selection.md). It has no runtime dependencies.
+
+The web match store holds one optional session. Its bridge joins analysis reports to live human plies and filters engine candidates using chess core. The computer controller snapshots the target before each search. Reports arriving mid-search affect future replies only. The difficulty panel reads the session's adjustment and decision history. Fixed and local games keep no adaptive session.
 
 ## System boundaries
 

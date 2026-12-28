@@ -245,3 +245,18 @@ export function moveFacts(fen: string, uci: string) {
     forced: legal.length === 1,
   };
 }
+
+// Avoid giving away a draw when choosing between otherwise close replies.
+export function permitsDraw(position: Position, move: Play) {
+  const board = new Chess(position.fen);
+  const played = board.move(move);
+  if (board.isCheckmate()) return false;
+  if (board.isDraw()) return true;
+  const key = repetitionKey(played.after);
+  let occurrences = Number(repetitionKey(position.startingFen) === key);
+  for (const previous of position.history) {
+    if (repetitionKey(previous.after) === key && ++occurrences >= 2)
+      return true;
+  }
+  return false;
+}

@@ -5,6 +5,7 @@ import {
   type Analysis,
   type Evaluation,
 } from "@chessmind/evaluation";
+import { applyReports } from "./adaptive";
 import { createStockfish } from "./worker";
 import type { Engine } from "@chessmind/engine";
 import type { createMatch } from "./store";
@@ -38,13 +39,15 @@ export function connectAnalysis(
   function publish(failed = false) {
     if (!active) return;
     const count = store.getState().position.history.length;
-    store.setState({
-      analysis: {
-        reports: new Map(reports),
-        current: scores.get(count),
-        failed,
-      },
-    });
+    const analysis = {
+      reports: new Map(reports),
+      current: scores.get(count),
+      failed,
+    };
+    store.setState((state) => ({
+      analysis,
+      session: applyReports(state.session, analysis),
+    }));
   }
   async function run() {
     if (running || !active) return;

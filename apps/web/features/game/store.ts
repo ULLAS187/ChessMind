@@ -1,3 +1,4 @@
+import type { presets } from "@chessmind/adaptive-engine";
 import {
   Game,
   type Color,
@@ -5,12 +6,13 @@ import {
   type Position,
 } from "@chessmind/chess-core";
 import { emptyAnalysis, type AnalysisState } from "./analysis";
+import { observe, startSession, type Session, type Decision } from "./adaptive";
 import { createStore } from "zustand/vanilla";
 
-export const levels = { Casual: 0, Club: 10, Expert: 20 };
 export type Opponent = {
   human: Color;
-  level: keyof typeof levels;
+  adaptive?: boolean;
+  level: keyof typeof presets;
   moveTimeMs: number;
 };
 export type Match = {
@@ -20,8 +22,9 @@ export type Match = {
   retryAnalysis: () => void;
   position: Position;
   opponent: Opponent | null;
+  session: Session | null;
   status: "loading" | "ready" | "thinking" | "error";
-  play: (move: Play) => void;
+  play: (move: Play, decision?: Decision) => void;
   finish: (reason: Parameters<Game["finish"]>[0]) => void;
   replace: (next: Game, opponent?: Opponent | null) => void;
   reconnect: (opponent: Opponent | null) => void;
@@ -31,9 +34,25 @@ export type Match = {
 export function createMatch() {
   let game = new Game();
   return createStore<Match>((set, get) => {
-    function publish() {
+    let turnStart = performance.now();
+    function publish(decision?: Decision) {
       const position = game.snapshot();
+      const before = get().position;
+      let session = get().session;
+      if (session && position.history.length > before.history.length) {
+        if (before.turn === get().opponent?.human)
+          session = observe(
+            session,
+            before,
+            position,
+            performance.now() - turnStart,
+          );
+        else if (decision)
+          session = { ...session, replies: [...session.replies, decision] };
+      }
+      turnStart = performance.now();
       set((state) => ({
+        session,
         position,
         analysis: {
           ...state.analysis,
@@ -56,10 +75,11 @@ export function createMatch() {
       },
       position: game.snapshot(),
       opponent: null,
+      session: null,
       status: "ready",
-      play(move) {
+      play(move, decision) {
         game.play(move);
-        publish();
+        publish(decision);
       },
       finish(reason) {
         game.finish(reason);
@@ -67,7 +87,15 @@ export function createMatch() {
       },
       replace(next, opponent = get().opponent) {
         game = next;
-        get().reconnect(opponent);
+        turnStart = performance.now();
+        set((state) => ({
+          gameId: state.gameId + 1,
+          analysis: emptyAnalysis(),
+          position: game.snapshot(),
+          opponent,
+          session: startSession(opponent),
+          status: opponent ? "loading" : "ready",
+        }));
       },
       reconnect(opponent) {
         set((state) => ({
@@ -75,6 +103,7 @@ export function createMatch() {
           analysis: emptyAnalysis(),
           position: game.snapshot(),
           opponent,
+          session: opponent?.adaptive ? state.session : null,
           status: opponent ? "loading" : "ready",
         }));
       },

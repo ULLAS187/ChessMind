@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Game, type Square } from "./index";
+import { Game, permitsDraw, type Square } from "./index";
 
 function line(game: Game, moves: string) {
   for (const uci of moves.split(" "))
@@ -138,4 +138,20 @@ it("supports declaring a move for threefold repetition without playing it", () =
 
 it("rejects mismatched result markers", () => {
   expect(() => Game.fromPgn('[Result "0-1"]\n\n1. e4 1-0')).toThrow();
+});
+
+it("detects draw concessions including repetition without changing the game", () => {
+  const game = line(new Game(), "g1f3 g8f6 f3g1 f6g8 g1f3 g8f6 f3g1");
+  const position = game.snapshot();
+  expect(permitsDraw(position, { from: "f6", to: "g8" })).toBe(true);
+  expect(permitsDraw(position, { from: "f6", to: "e4" })).toBe(false);
+  expect(game.snapshot()).toEqual(position);
+  const queen = new Game("7k/5K2/8/6Q1/8/8/8/8 w - - 0 1");
+  expect(permitsDraw(queen.snapshot(), { from: "g5", to: "g6" })).toBe(true);
+  expect(
+    permitsDraw(line(new Game(), "f2f3 e7e5 g2g4").snapshot(), {
+      from: "d8",
+      to: "h4",
+    }),
+  ).toBe(false);
 });

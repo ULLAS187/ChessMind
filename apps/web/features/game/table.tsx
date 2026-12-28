@@ -23,6 +23,7 @@ import { connectComputer } from "./computer";
 import { createMatch } from "./store";
 import { connectAnalysis, type AnalysisState } from "./analysis";
 import { EvalBar, Grade, Review } from "./review";
+import { Difficulty } from "./difficulty";
 import { GameDialog, type Panel } from "./dialog";
 
 function Player({
@@ -261,14 +262,22 @@ export function Table() {
           <span>{opponent ? <Cpu size={23} /> : <UsersRound size={23} />}</span>
           <div>
             <h1>{opponent ? "Stockfish 19" : "Local game"}</h1>
-            <p>
-              {opponent
-                ? opponent.level +
-                  " · " +
-                  opponent.moveTimeMs / 1000 +
-                  " s per move"
-                : "Two players"}
-            </p>
+            {match.session ? (
+              <Difficulty
+                session={match.session}
+                position={position}
+                failed={analysis.failed}
+              />
+            ) : (
+              <p>
+                {opponent
+                  ? opponent.level +
+                    " · " +
+                    opponent.moveTimeMs / 1000 +
+                    " s per move"
+                  : "Two players"}
+              </p>
+            )}
           </div>
         </div>
         {!opponent ? (
