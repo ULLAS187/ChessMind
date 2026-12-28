@@ -6,7 +6,15 @@ The pnpm workspace owns web development and root commands. uv isolates the Pytho
 
 The monorepo keeps product code, contracts, experiments and tests reviewable together. Add modules as responsibilities appear. See [data flow](data-flow.md) for the current request path.
 
-## Planned boundaries
+## Phase 1 local play
+
+The root route hosts a client game. Diagnostics live at /status and open separately to preserve the active game. The TypeScript chess-core package wraps chess.js without importing UI or network code. It owns legal moves, SAN and UCI history, FEN validation, PGN replay and results. The web feature owns a per-table Zustand store, orientation, selection and modal controls. Native square buttons with react-chessboard piece renderers keep arrow-key navigation, accessible labels, pointer capture and touch input on the same move path.
+
+Game history starts with the supplied FEN or standard position. Repetition keys include piece placement, turn, castling rights and legal en passant availability. Three occurrences or 100 half-moves without a pawn move or capture permit a draw claim, including by declaring a qualifying legal move. Five occurrences or 150 half-moves trigger an automatic draw. Checkmate takes precedence. Stalemate and insufficient material use chess.js detection.
+
+PGN import accepts one main line up to 100,000 characters. Replay checks legal moves and terminal results before replacing the current game. FEN validation checks syntax, kings, castling and en passant consistency without proving historical reachability. FEN cannot restore earlier repetitions. Exported PGN preserves the score. Imported non-board finishes show a generic result because the termination reason may be unknown. Variations and annotation fidelity are outside this phase.
+
+## System boundaries
 
 | Owner                    | Responsibility                                                     | First phase |
 | ------------------------ | ------------------------------------------------------------------ | ----------- |

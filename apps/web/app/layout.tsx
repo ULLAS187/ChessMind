@@ -2,7 +2,7 @@ import "./globals.css";
 import type { ReactNode } from "react";
 
 export const metadata = {
-  title: "ChessMind · System status",
+  title: "ChessMind · Local game",
   description: "An adaptive chess opponent that grows with you.",
 };
 

@@ -4,7 +4,7 @@
 
 ChessMind aims to challenge players at their current level, explain mistakes using verified analysis and track improvement across games. Victories should come from good play. The opponent must never throw a game.
 
-**Phase 0 is the development foundation.** The responsive status page checks the local FastAPI service and supports light and dark themes. There is no playable board yet. [Phase 1](ROADMAP.md#phase-1--chess-gameplay) introduces local two-player chess.
+**Phase 1 supports two players sharing one device.** Play by tapping, clicking, dragging or using the keyboard. Flip the board, choose promotions, inspect move history and import a FEN position or a single PGN game. Export PGN before refreshing or leaving the game. Moves stay in browser memory.
 
 ## Run locally
 
@@ -12,11 +12,12 @@ Use Node 22.22.1, pnpm 10.34.10, Python 3.14.4 and uv 0.14.0. See [setup](docs/d
 
 ```sh
 pnpm install --frozen-lockfile
-uv sync --project apps/api --locked
-pnpm api
+pnpm dev
 ```
 
-In a second terminal at the repository root, run `pnpm dev`. Open [ChessMind](http://127.0.0.1:3000) and check that both services show **Online**. The [API explorer](http://127.0.0.1:8000/docs) describes the health endpoint. No keys, databases or model downloads are required.
+Open [ChessMind](http://127.0.0.1:3000). For keyboard play, tab into the board, navigate with arrow keys, select both squares using Enter or Space and press Escape to cancel selection. See the [manual checks](docs/development/testing.md#local-play).
+
+The API is optional for play. For [system status](http://127.0.0.1:3000/status), run `uv sync --project apps/api --locked` and `pnpm api` in a second terminal. The [API explorer](http://127.0.0.1:8000/docs) describes the health endpoint.
 
 ## Explore the project
 

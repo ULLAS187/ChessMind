@@ -14,4 +14,15 @@ pnpm e2e
 
 Use `pnpm format` to apply Prettier and Ruff formatting. ESLint and Ruff lint sources. Next generates route types before strict tsc, and mypy checks API code and tests in strict mode. Vitest checks valid, malformed, failed and timed-out responses. pytest exercises the ASGI contract. Playwright starts the production web build and a separate API on loopback ports 3100 and 8100. Keep these ports free. CI adds browser OS dependencies with `--with-deps`.
 
-For manual recovery testing, stop the local API while the web server runs. Refresh the page, confirm the web row stays online and the API row reports unavailable, restart the API and use Refresh again. Test keyboard operation, both color schemes and narrow screens. Record actual results and limitations per phase.
+For manual recovery testing, stop the local API while the web server runs. Refresh /status, confirm the web row stays online and the API row reports unavailable, restart the API and use Refresh again. Test keyboard operation, both color schemes and narrow screens. Record actual results and limitations per phase.
+
+## Local play
+
+Run `pnpm --filter @chessmind/chess-core test` for isolated rules checks. Root lint, type checks and tests also cover the package. Playwright exercises the production build in Chromium, including touch emulation.
+
+1. Start `pnpm dev` with the API stopped. Visit / and select e2. Check that e3 and e4 are marked. Try e5 and confirm the pawn stays on e2.
+2. Play e2 to e4 and drag c7 to c5. Check the two highlighted squares, history and active player. Flip the board. Use arrow keys and Enter to play Nf3.
+3. Export PGN, download it and start a new game. Paste the file contents into Import with PGN selected. Confirm the position and history return. Try malformed FEN and close the error dialog. The current game should remain intact.
+4. Import FEN `7k/P7/8/8/8/8/8/7K w - - 0 1`. Move a7 to a8 and choose a knight. Expect a draw by insufficient material.
+5. Start fresh and play `1. f3 e5 2. g4 Qh4#`. Confirm Black wins and further moves are disabled. Start new games to test resignation, agreed draw and cancellation.
+6. Import PGN `1. Nf3 Nf6 2. Ng1 Ng8 3. Nf3 Nf6 4. Ng1 *`. Use Draw to declare Ng8 for threefold repetition. The game should end without playing the declared move.

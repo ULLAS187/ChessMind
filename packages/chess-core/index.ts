@@ -1,0 +1,190 @@
+import {
+  Chess,
+  validateFen,
+  type Color,
+  type Square,
+  type Move,
+} from "chess.js";
+export { SQUARES, type Square, type Color, type PieceSymbol } from "chess.js";
+
+export type Promotion = "q" | "r" | "b" | "n";
+export type Play = { from: Square; to: Square; promotion?: Promotion };
+export type Score = "1-0" | "0-1" | "1/2-1/2";
+type Outcome = { score: Score; reason: string };
+export const side = (color: Color) => (color === "w" ? "White" : "Black");
+const winAgainst = (color: Color) => (color === "w" ? "0-1" : "1-0");
+const draw = (reason: string): Outcome => ({ score: "1/2-1/2", reason });
+
+function position(input: string) {
+  const fen = input.trim();
+  if (
+    !validateFen(fen).ok ||
+    !/^[\w/]+ [wb] (?:-|K?Q?k?q?) (?:-|[a-h][36]) \d+ [1-9]\d*$/.test(fen)
+  )
+    throw Error("Invalid FEN. Provide all six fields.");
+  const board = new Chess(fen);
+  const inactive = board.turn() === "w" ? "b" : "w";
+  const king = board.findPiece({ type: "k", color: inactive })[0];
+  if (!king || board.isAttacked(king, board.turn()))
+    throw Error("The side that just moved cannot be in check.");
+  const [, , rights, ep] = fen.split(" ");
+  for (const color of ["w", "b"] as const) {
+    const rank = color === "w" ? "1" : "8";
+    for (const flank of ["k", "q"]) {
+      if (!rights?.includes(color === "w" ? flank.toUpperCase() : flank))
+        continue;
+      const rook = board.get(`${flank === "k" ? "h" : "a"}${rank}`);
+      const home = board.get(`e${rank}`);
+      if (
+        rook?.type !== "r" ||
+        rook.color !== color ||
+        home?.type !== "k" ||
+        home.color !== color
+      )
+        throw Error(
+          "Castling rights require a king and rook on their home squares.",
+        );
+    }
+  }
+  if (ep && ep !== "-") {
+    const pawn = board.get((ep[0] + (inactive === "w" ? "4" : "5")) as Square);
+    if (
+      pawn?.type !== "p" ||
+      pawn.color !== inactive ||
+      board.get(ep as Square)
+    )
+      throw Error("Invalid en passant square.");
+  }
+  return board;
+}
+
+// Ignore move counters. chess.js omits en passant targets without a legal capture.
+function repetitionKey(fen: string) {
+  return fen.split(" ").slice(0, 4).join(" ");
+}
+
+function record(move: Move) {
+  return {
+    from: move.from,
+    to: move.to,
+    san: move.san,
+    uci: move.lan,
+    color: move.color,
+    number: Number(move.before.split(" ")[5]),
+  };
+}
+
+export class Game {
+  private board: Chess;
+  private moves: ReturnType<typeof record>[] = [];
+  private outcome: Outcome | null = null;
+  private repetitions = new Map<string, number>();
+  private count = 0;
+
+  constructor(fen?: string) {
+    this.board = fen === undefined ? new Chess() : position(fen);
+    this.adjudicate();
+  }
+
+  static fromPgn(input: string) {
+    if (!input.trim() || input.length > 100000)
+      throw Error("Paste one PGN up to 100,000 characters.");
+    const parsed = new Chess();
+    parsed.loadPgn(input.trim());
+    const headers = parsed.getHeaders();
+    const moves = parsed.history({ verbose: true });
+    if (!moves.length && !input.includes("[") && input.trim() !== "*")
+      throw Error("Missing PGN moves.");
+    const game = new Game(headers.FEN ?? moves[0]?.before ?? parsed.fen());
+    for (const move of moves)
+      game.play({
+        from: move.from,
+        to: move.to,
+        promotion: move.promotion as Promotion | undefined,
+      });
+    const score = headers.Result;
+    const declared = input.match(/^\[Result\s+"([^"]+)"\]/m)?.[1];
+    if (declared && declared !== score) throw Error("Conflicting PGN results.");
+    if (score && score !== "*") {
+      if (score !== "1-0" && score !== "0-1" && score !== "1/2-1/2")
+        throw Error("Invalid game result.");
+      if (game.outcome && game.outcome.score !== score)
+        throw Error("Result conflicts with board.");
+      game.outcome ??= { score, reason: "Imported result" };
+    }
+    game.board = parsed;
+    return game;
+  }
+
+  private adjudicate() {
+    const b = this.board;
+    const key = repetitionKey(b.fen());
+    this.count = (this.repetitions.get(key) ?? 0) + 1;
+    this.repetitions.set(key, this.count);
+    if (b.isCheckmate())
+      this.outcome = { score: winAgainst(b.turn()), reason: "Checkmate" };
+    else if (b.isStalemate()) this.outcome = draw("Stalemate");
+    else if (b.isInsufficientMaterial())
+      this.outcome = draw("Insufficient material");
+    else if (this.count >= 5) this.outcome = draw("Fivefold repetition");
+    else if (Number(b.fen().split(" ")[4]) >= 150)
+      this.outcome = draw("75-move rule");
+  }
+
+  private claim(legal: Move[]) {
+    if (this.count >= 3) return "Threefold repetition";
+    if (this.board.isDrawByFiftyMoves()) return "50-move rule";
+    // A player can declare a qualifying move before making it.
+    for (const move of legal) {
+      if ((this.repetitions.get(repetitionKey(move.after)) ?? 0) >= 2)
+        return "Threefold repetition with " + move.san;
+      if (Number(move.after.split(" ")[4]) >= 100)
+        return "50-move rule with " + move.san;
+    }
+    return null;
+  }
+
+  snapshot() {
+    const b = this.board;
+    const legal = this.outcome ? [] : b.moves({ verbose: true });
+    return {
+      fen: b.fen(),
+      turn: b.turn(),
+      check: b.inCheck(),
+      outcome: this.outcome,
+      claim: this.outcome ? null : this.claim(legal),
+      history: [...this.moves],
+      pieces: b
+        .board()
+        .flat()
+        .filter((p) => p !== null),
+      legal: legal.map(({ from, to, promotion }) => ({ from, to, promotion })),
+    };
+  }
+
+  play(move: Play) {
+    if (this.outcome) throw Error("Game over.");
+    const played = this.board.move(move);
+    this.moves.push(record(played));
+    this.adjudicate();
+  }
+
+  finish(action: "resign" | "agree" | "claim") {
+    if (this.outcome) throw Error("Game over.");
+    const claim =
+      action === "claim"
+        ? this.claim(this.board.moves({ verbose: true }))
+        : null;
+    if (action === "claim" && !claim) throw Error("No draw claim available.");
+    this.outcome =
+      action === "resign"
+        ? { score: winAgainst(this.board.turn()), reason: "Resignation" }
+        : draw(action === "claim" && claim ? claim : "Draw by agreement");
+  }
+
+  pgn() {
+    this.board.setHeader("Result", this.outcome?.score ?? "*");
+    return this.board.pgn();
+  }
+}
+export type Position = ReturnType<Game["snapshot"]>;

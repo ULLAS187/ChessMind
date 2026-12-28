@@ -7,7 +7,7 @@ pnpm install --frozen-lockfile
 uv sync --project apps/api --locked
 ```
 
-Use `pnpm api` and `pnpm dev` in separate terminals. Each watches its own sources. Stop each with Ctrl+C. The API listens on 127.0.0.1 port 8000 and Next.js on 127.0.0.1 port 3000. For a production-mode check, stop the web dev server, run `pnpm build`, then `pnpm --filter @chessmind/web start`.
+Run `pnpm dev` for local play at /. Run `pnpm api` separately to check both services at /status. Each watches its own sources. Stop each with Ctrl+C. The API listens on 127.0.0.1 port 8000 and Next.js on 127.0.0.1 port 3000. For a production-mode check, stop the web dev server, run `pnpm build`, then `pnpm --filter @chessmind/web start`.
 
 The defaults need no files. To use another trusted local API origin, copy .env.example to apps/web/.env.local, adjust CHESSMIND_API_URL and restart Next.js. For example, run `uv run --directory apps/api uvicorn app.main:app --host 127.0.0.1 --port 8001` and set the origin to http://127.0.0.1:8001. Keep credentials outside version control. The web server reads this setting privately.
 
@@ -17,4 +17,6 @@ If the API is unavailable, check `curl -f http://127.0.0.1:8000/health`, the con
 
 The lockfiles record exact resolutions. Check [Next.js installation](https://nextjs.org/docs/app/getting-started/installation), [Tailwind with Next.js](https://tailwindcss.com/docs/installation/framework-guides/nextjs), [pnpm](https://pnpm.io/installation), [uv](https://docs.astral.sh/uv/getting-started/installation/), [FastAPI](https://fastapi.tiangolo.com/tutorial/), [Vitest](https://vitest.dev/guide/) and [Playwright](https://playwright.dev/docs/intro) when updating. Keep CI tool pins aligned.
 
-Next.js 16 and React 19 provide the App Router. Tailwind 4 uses PostCSS. Lucide supplies interface icons. FastAPI uses Pydantic 2 for the response schema and Uvicorn for ASGI. The knight illustration is original SVG. See package manifests and lockfiles for tooling and transitive dependencies. Defer shadcn/ui until a shared component is needed, state and chess libraries until gameplay, SQLAlchemy and Alembic until persistence, and Docker until release preparation.
+Next.js 16 and React 19 provide the App Router. Tailwind 4 uses PostCSS. Lucide supplies interface icons. FastAPI uses Pydantic 2 for the response schema and Uvicorn for ASGI. The knight illustration is original SVG. See package manifests and lockfiles for tooling and transitive dependencies. Defer shadcn/ui until a shared component is needed, SQLAlchemy and Alembic until persistence, and Docker until release preparation.
+
+Phase 1 uses [chess.js 1.4.0](https://github.com/jhlywa/chess.js) (BSD-2-Clause) for rules, [react-chessboard 5.12.4](https://github.com/Clariity/react-chessboard) (MIT) for piece rendering and [Zustand 5.1.1](https://github.com/pmndrs/zustand) (MIT) for per-game state. The web runtime uses React 19 and Node 22. Keep upstream notices with distributed code and review piece artwork attribution before release.

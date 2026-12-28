@@ -1,6 +1,22 @@
 # Data flow
 
-## Current request
+## Local play at /
+
+```mermaid
+flowchart LR
+    Input[Pointer or keyboard] --> Board
+    Board -->|Promotion choice if needed| Store[Per-game Zustand store]
+    Import[PGN or FEN] -->|Validate separate game| Core[Chess core]
+    Store -->|Move or result| Core
+    Core -->|Position snapshot| Store
+    Store --> Board
+    Store --> History
+    Core --> Export[PGN download]
+```
+
+The game has no backend dependency. Reset and successful import replace the game and clear board selection. Refreshing the page discards unsaved play.
+
+## Service check at /status
 
 ```mermaid
 sequenceDiagram

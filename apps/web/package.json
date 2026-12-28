@@ -14,7 +14,10 @@
     "next": "16.5.3",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "lucide-react": "^0.577.0"
+    "lucide-react": "^0.577.0",
+    "@chessmind/chess-core": "workspace:*",
+    "react-chessboard": "5.12.4",
+    "zustand": "5.1.1"
   },
   "devDependencies": {
     "typescript": "~5.9.3",
