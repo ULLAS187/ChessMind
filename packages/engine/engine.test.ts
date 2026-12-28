@@ -111,3 +111,12 @@ it("terminates a worker that never responds", async () => {
     vi.useRealTimers();
   }
 });
+
+it("retains the last exact score when the search only gives a bound", async () => {
+  const { engine, emit } = await ready();
+  const pending = engine.search(request);
+  emit("info depth 6 multipv 1 score cp 400 pv b1b2");
+  emit("info depth 7 multipv 1 score cp 500 lowerbound pv b1b2");
+  emit("bestmove b1b2");
+  expect((await pending).variations[0]?.score.value).toBe(400);
+});

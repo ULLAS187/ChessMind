@@ -24,6 +24,14 @@ The web controller assigns Casual, Club and Expert to skills 0, 10 and 20. It sa
 
 A new game, successful import, retry or local fallback changes the game identifier. The controller unsubscribes and terminates the old worker. Termination interrupts single-threaded WASM even during a blocking search. Results must still match the active game identifier and position snapshot. A timeout, worker error or illegal reply offers retry or local play with the same position. A finished game terminates the worker. Imports retain the selected opponent and side. Computer games allow draw claims, while mutual agreement is reserved for local games.
 
+## Phase 3 move analysis
+
+The TypeScript workspace `@chessmind/evaluation` consumes the engine interface and chess-core position snapshots. It converts engine scores to White's perspective, estimates mover-relative losses and classifies each move. Chess core records both FEN endpoints and verifies principal moves and tactical motifs. The UCI adapter skips score bounds so incomplete iterations cannot replace a previous exact score.
+
+The browser creates a separate Stockfish worker for analysis on the first move or a nonstandard starting position. A single queue processes one search at a time, gives recent moves priority and reuses adjacent scores by ply within the same game. An imported main line fills in from the end. New moves can arrive while a search is running. Each score stays attached to its own ply. Replacing a game, retrying or leaving the page cancels the old connection. An ended game releases the analysis worker after completing pending reports.
+
+Analysis failures leave the game and playing worker operational. Retry starts a new analysis pass. Move reports and scores exist only in browser memory. The summary follows the latest human move in computer play and the latest move in local play. Both sides remain inspectable in history. The optional alternative diagram uses the board before that move and cannot alter play. See [scoring and confidence](../algorithms/move-classification.md).
+
 ## System boundaries
 
 | Owner                    | Responsibility                                                     | First phase |

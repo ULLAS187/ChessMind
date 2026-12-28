@@ -58,6 +58,22 @@ sequenceDiagram
 
 Loading and search run independently of board orientation and dialogs. A reset interrupts the worker. Failed searches leave the board intact for retry or local play. The browser can warn before unloading an active game. Export PGN to retain it.
 
+## Move analysis
+
+```mermaid
+flowchart LR
+    Position[Game snapshot] --> Queue[Analysis queue]
+    Queue -->|Unscored ply| Worker[Dedicated Stockfish worker]
+    Worker -->|Rank one score and move| Eval[Evaluation package]
+    Core[Chess core] -->|Board outcomes and verified moves| Eval
+    Eval --> Cache[Scores by ply]
+    Cache -->|Current score| Bar[Evaluation bar]
+    Cache -->|Adjacent scores| Report[Move grade and details]
+    Report --> History[History and alternative diagram]
+```
+
+The playing worker uses the chosen skill. The analysis worker uses the same full-strength settings for both sides. No score feeds back into opponent selection.
+
 ## Future game loop
 
 ```mermaid

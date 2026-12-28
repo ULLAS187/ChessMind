@@ -539,3 +539,201 @@ dialog p[role="alert"] {
     padding-block: 6px;
   }
 }
+.board-area {
+  position: relative;
+}
+.eval {
+  position: absolute;
+  inset: 0 auto 0 -36px;
+  width: 30px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-direction: column;
+  font-size: 12px;
+  font-weight: 600;
+}
+.track {
+  display: flex;
+  align-items: end;
+  width: 14px;
+  flex: 1;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #26352f;
+  border-radius: 6px;
+}
+.track > div {
+  background: white;
+  width: 100%;
+  height: var(--white);
+  transition: height 0.22s ease;
+}
+.eval[data-flipped="true"] .track {
+  transform: rotate(180deg);
+}
+.play .summary,
+.summary {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0 14px 8px;
+  padding: 7px 10px;
+  background: var(--tint);
+  color: var(--brand);
+  border: 0;
+  font-size: 13px;
+  line-height: 20px;
+  border-radius: 8px;
+}
+.play .summary > span:last-child {
+  margin-left: auto;
+  font-weight: 500;
+}
+.play .summary:hover {
+  box-shadow: inset 0 0 0 1px var(--brand);
+}
+.play .notation {
+  gap: 6px;
+  padding: 0 3px;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  border-radius: 4px;
+}
+.play .notation:hover {
+  text-decoration: underline;
+}
+.grade {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 19px;
+  height: 19px;
+  font:
+    bold 12px/1 Arial,
+    sans-serif;
+  background: #206544;
+  color: white;
+}
+.grade[data-grade="Inaccuracy"] {
+  background: #8c630b;
+}
+.grade[data-grade="Mistake"] {
+  background: #af491a;
+}
+.grade[data-grade="Blunder"],
+.grade[data-grade="Missed mate"] {
+  background: #b33437;
+}
+.grade[data-grade="Forced"],
+.grade[data-grade="Facing mate"] {
+  background: #526174;
+}
+.review dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 8px;
+  font-size: 14px;
+  margin-top: 12px;
+}
+.review dt {
+  color: var(--subtle);
+}
+.review dd {
+  text-align: right;
+  font-weight: 600;
+}
+.review p {
+  font-size: 13px;
+}
+.review h3 {
+  font-weight: 600;
+}
+.diagram {
+  width: min(100%, 36vh);
+  margin: 12px auto 0;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  aspect-ratio: 1;
+  position: relative;
+  border-radius: 7px;
+  overflow: hidden;
+}
+.diagram > span {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+.diagram .light {
+  background: #f1eedc;
+}
+.diagram .dark {
+  background: #779b7c;
+}
+.diagram > svg {
+  position: absolute;
+  width: 100%;
+  opacity: 0.88;
+}
+.review .arrow-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  accent-color: var(--brand);
+}
+@media (max-width: 895px) {
+  .eval {
+    position: static;
+    flex-direction: row;
+    width: 100%;
+    height: 18px;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .track {
+    height: 9px;
+    align-items: stretch;
+    flex-direction: row;
+    flex: 1;
+    position: relative;
+  }
+  .track > div {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--white);
+    height: 100%;
+  }
+  .eval[data-flipped="true"] .track {
+    transform: rotate(180deg);
+  }
+}
+@media (min-width: 896px) {
+  .play {
+    padding-left: 28px;
+  }
+  .play aside {
+    min-height: 556px;
+  }
+  .history .moves {
+    min-height: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .track > div {
+    transition: none;
+  }
+}
+.review details {
+  margin-top: 16px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+.review summary {
+  cursor: pointer;
+  color: var(--brand);
+  font-size: 14px;
+  font-weight: 600;
+}

@@ -5,7 +5,13 @@ import {
   type Square,
   type Move,
 } from "chess.js";
-export { SQUARES, type Square, type Color, type PieceSymbol } from "chess.js";
+export {
+  DEFAULT_POSITION,
+  SQUARES,
+  type Square,
+  type Color,
+  type PieceSymbol,
+} from "chess.js";
 
 export type Promotion = "q" | "r" | "b" | "n";
 export type Play = { from: Square; to: Square; promotion?: Promotion };
@@ -69,6 +75,8 @@ function record(move: Move) {
     to: move.to,
     san: move.san,
     uci: move.lan,
+    before: move.before,
+    after: move.after,
     color: move.color,
     number: Number(move.before.split(" ")[5]),
   };
@@ -79,6 +87,7 @@ export class Game {
   private readonly startingFen: string;
   private moves: ReturnType<typeof record>[] = [];
   private outcome: Outcome | null = null;
+  private boardOutcome: Outcome | null = null;
   private repetitions = new Map<string, number>();
   private count = 0;
 
@@ -131,6 +140,7 @@ export class Game {
     else if (this.count >= 5) this.outcome = draw("Fivefold repetition");
     else if (Number(b.fen().split(" ")[4]) >= 150)
       this.outcome = draw("75-move rule");
+    this.boardOutcome = this.outcome;
   }
 
   private claim(legal: Move[]) {
@@ -155,6 +165,7 @@ export class Game {
       turn: b.turn(),
       check: b.inCheck(),
       outcome: this.outcome,
+      boardOutcome: this.boardOutcome,
       claim: this.outcome ? null : this.claim(legal),
       history: [...this.moves],
       pieces: b
@@ -195,3 +206,42 @@ export class Game {
   }
 }
 export type Position = ReturnType<Game["snapshot"]>;
+
+// Resolve principal variations against the exact position where the move was legal.
+export function moveFacts(fen: string, uci: string) {
+  const board = new Chess(fen);
+  const legal = board.moves({ verbose: true });
+  const move = legal.find((candidate) => candidate.lan === uci);
+  if (!move) throw Error("Illegal analysis move");
+  board.move(move);
+  const motifs: string[] = [];
+  const defender = board.turn();
+  const king = board.findPiece({ type: "k", color: defender })[0];
+  if (board.isCheckmate()) motifs.push("Checkmate");
+  else if (king && board.attackers(king, move.color).length >= 2)
+    motifs.push("Double check");
+  else if (board.inCheck()) motifs.push("Check");
+  if (move.isEnPassant()) motifs.push("En passant");
+  if (move.isPromotion()) motifs.push("Promotion");
+  if (board.get(move.to)?.type === "n") {
+    const targets = board
+      .board()
+      .flat()
+      .filter(
+        (p) =>
+          p &&
+          p.color === defender &&
+          ["k", "q", "r"].includes(p.type) &&
+          board.attackers(p.square, move.color).includes(move.to),
+      );
+    if (targets.length >= 2) motifs.push("Knight fork");
+  }
+  return {
+    uci,
+    from: move.from,
+    to: move.to,
+    san: move.san,
+    motifs,
+    forced: legal.length === 1,
+  };
+}

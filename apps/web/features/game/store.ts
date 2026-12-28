@@ -4,6 +4,7 @@ import {
   type Play,
   type Position,
 } from "@chessmind/chess-core";
+import { emptyAnalysis, type AnalysisState } from "./analysis";
 import { createStore } from "zustand/vanilla";
 
 export const levels = { Casual: 0, Club: 10, Expert: 20 };
@@ -14,6 +15,9 @@ export type Opponent = {
 };
 export type Match = {
   gameId: number;
+  analysisId: number;
+  analysis: AnalysisState;
+  retryAnalysis: () => void;
   position: Position;
   opponent: Opponent | null;
   status: "loading" | "ready" | "thinking" | "error";
@@ -28,10 +32,28 @@ export function createMatch() {
   let game = new Game();
   return createStore<Match>((set, get) => {
     function publish() {
-      set({ position: game.snapshot() });
+      const position = game.snapshot();
+      set((state) => ({
+        position,
+        analysis: {
+          ...state.analysis,
+          current:
+            position.history.length === state.position.history.length
+              ? state.analysis.current
+              : undefined,
+        },
+      }));
     }
     return {
       gameId: 0,
+      analysisId: 0,
+      analysis: emptyAnalysis(),
+      retryAnalysis() {
+        set((state) => ({
+          analysisId: state.analysisId + 1,
+          analysis: emptyAnalysis(),
+        }));
+      },
       position: game.snapshot(),
       opponent: null,
       status: "ready",
@@ -50,6 +72,7 @@ export function createMatch() {
       reconnect(opponent) {
         set((state) => ({
           gameId: state.gameId + 1,
+          analysis: emptyAnalysis(),
           position: game.snapshot(),
           opponent,
           status: opponent ? "loading" : "ready",

@@ -20,6 +20,9 @@ importers:
       '@chessmind/engine':
         specifier: workspace:*
         version: link:../../packages/engine
+      '@chessmind/evaluation':
+        specifier: workspace:*
+        version: link:../../packages/evaluation
       lucide-react:
         specifier: ^0.577.0
         version: 0.577.0(react@19.3.1)
@@ -96,6 +99,28 @@ importers:
         version: 4.1.12(@types/node@22.20.8)(vite@8.4.6(@types/node@22.20.8)(jiti@2.7.0))
 
   packages/engine:
+    devDependencies:
+      eslint:
+        specifier: ^9.39.0
+        version: 9.39.5(jiti@2.7.0)
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      typescript-eslint:
+        specifier: 8.77.0
+        version: 8.77.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3)
+      vitest:
+        specifier: 4.1.12
+        version: 4.1.12(@types/node@22.20.8)(vite@8.4.6(@types/node@22.20.8)(jiti@2.7.0))
+
+  packages/evaluation:
+    dependencies:
+      '@chessmind/chess-core':
+        specifier: workspace:*
+        version: link:../chess-core
+      '@chessmind/engine':
+        specifier: workspace:*
+        version: link:../engine
     devDependencies:
       eslint:
         specifier: ^9.39.0

@@ -21,7 +21,8 @@
     "react-dom": "^19.2.0",
     "stockfish": "19.0.2",
     "zustand": "5.1.1",
-    "@chessmind/engine": "workspace:*"
+    "@chessmind/engine": "workspace:*",
+    "@chessmind/evaluation": "workspace:*"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",

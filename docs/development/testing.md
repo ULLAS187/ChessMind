@@ -38,3 +38,13 @@ Run `pnpm --filter @chessmind/engine test` for protocol tests. Root tests also c
 5. Start a computer game as White. Import PGN `1. e4 *` and confirm Stockfish replies. Export before leaving. Browsers can suppress unload warnings, especially on mobile.
 
 See the [benchmark procedure](../../benchmarks/README.md) for actual MultiPV and timing checks.
+
+## Move analysis
+
+Run `pnpm --filter @chessmind/evaluation test` for known positions, score normalization, mate transitions, loss thresholds, legal alternatives and tactical detection. Root tests cover the UCI score-bound filter, queue behavior and reset isolation. Browser tests exercise real Stockfish in the production build.
+
+1. Choose Import, select PGN and paste `1. f3 e5 2. g4 *`. Wait for the move grades. Black can mate in one, so expect −M1 and a blunder for g4.
+2. Flip the board. The bar should flip and retain its sign. Select g4. Inspect the earlier board, toggle the alternative arrow and expand How grades work. The suggested move can vary by search.
+3. Close the dialog and play d8 to h4. Confirm checkmate. Inspect Qh4# and check that analysis shows a terminal position without a numerical centipawn loss.
+4. Start a fresh local game. Play e4 and c5 quickly. Both moves should receive grades. Open each move to compare the mover-relative change against the White-perspective scores.
+5. To exercise retry, block the Stockfish JS request before the first local move. Play another move while analysis is unavailable. Unblock the request and select Retry analysis. Both grades should appear without resetting the board.

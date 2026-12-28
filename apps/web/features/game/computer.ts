@@ -1,12 +1,11 @@
-import { UciEngine, type Engine } from "@chessmind/engine";
+import { createStockfish } from "./worker";
+import type { Engine } from "@chessmind/engine";
 import type { Position } from "@chessmind/chess-core";
 import { levels, type createMatch } from "./store";
 
-export const workerUrl = "/stockfish/stockfish-19-lite-single.js";
-
 export function connectComputer(
   store: ReturnType<typeof createMatch>,
-  engine: Engine = new UciEngine(() => new Worker(workerUrl)),
+  engine: Engine = createStockfish(),
 ) {
   const { gameId, opponent } = store.getState();
   if (!opponent) return;

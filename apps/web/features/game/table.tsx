@@ -12,13 +12,18 @@ import {
   Download,
   UsersRound,
 } from "lucide-react";
-import { Game, side, type Position, type Color } from "@chessmind/chess-core";
+import {
+  DEFAULT_POSITION,
+  side,
+  type Position,
+  type Color,
+} from "@chessmind/chess-core";
 import { Board, Piece } from "./board";
 import { connectComputer } from "./computer";
 import { createMatch } from "./store";
+import { connectAnalysis, type AnalysisState } from "./analysis";
+import { EvalBar, Grade, Review } from "./review";
 import { GameDialog, type Panel } from "./dialog";
-
-const initialFen = new Game().snapshot().fen;
 
 function Player({
   color,
@@ -48,24 +53,72 @@ function Player({
 function History({
   position,
   waiting,
+  analysis,
+  human,
+  inspect,
+  retry,
 }: {
   position: Position;
   waiting: boolean;
+  analysis: AnalysisState;
+  human?: Color;
+  inspect: (ply: number) => void;
+  retry: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const moves = position.history;
   useEffect(() => {
     if (ref.current) ref.current.scrollTop = ref.current.scrollHeight;
   }, [moves]);
-  const rows = new Map<number, { w?: string; b?: string }>();
-  for (const move of moves)
-    rows.set(move.number, { ...rows.get(move.number), [move.color]: move.san });
+  const rows = new Map<number, { w?: number; b?: number }>();
+  let recent = 0;
+  moves.forEach((move, i) => {
+    rows.set(move.number, { ...rows.get(move.number), [move.color]: i + 1 });
+    if (!human || move.color === human) recent = i + 1;
+  });
+  const latest = analysis.reports.get(recent);
+  function notation(ply: number) {
+    const move = moves[ply - 1]!;
+    const report = analysis.reports.get(ply);
+    return report ? (
+      <button
+        className="notation"
+        title={report.grade}
+        aria-label={move.san + " · " + report.grade}
+        onClick={() => inspect(ply)}
+      >
+        {move.san}
+        <Grade grade={report.grade} />
+      </button>
+    ) : (
+      move.san
+    );
+  }
   return (
     <section className="history">
       <h2>
         <ListOrdered size={19} />
         Move history<span>{moves.length}</span>
       </h2>
+      {analysis.failed ? (
+        <button className="summary" onClick={retry}>
+          Analysis unavailable · Retry analysis
+        </button>
+      ) : latest ? (
+        <button className="summary" onClick={() => inspect(recent)}>
+          <Grade grade={latest.grade} />
+          <strong>
+            {latest.move.san} · {latest.grade}
+          </strong>
+          <span>
+            {latest.alternative
+              ? "Instead " + latest.alternative.san
+              : "Details"}
+          </span>
+        </button>
+      ) : recent > 0 ? (
+        <div className="summary">Analyzing move…</div>
+      ) : null}
       {!moves.length ? (
         <div className="empty">
           <svg
@@ -112,8 +165,8 @@ function History({
               {[...rows].map(([number, row]) => (
                 <tr key={number}>
                   <td>{number}.</td>
-                  <td>{row.w ?? "…"}</td>
-                  <td>{row.b}</td>
+                  <td>{row.w ? notation(row.w) : "…"}</td>
+                  <td>{row.b ? notation(row.b) : null}</td>
                 </tr>
               ))}
             </tbody>
@@ -130,10 +183,18 @@ export function Table() {
   const { position, gameId, opponent, status } = match;
   const computerTurn = !!opponent && opponent.human !== position.turn;
   useEffect(() => connectComputer(store), [store, gameId]);
+  const { analysis, analysisId } = match;
+  useEffect(() => connectAnalysis(store), [store, gameId, analysisId]);
+  const [inspection, inspect] = useState<{
+    gameId: number;
+    ply: number;
+  } | null>(null);
+  const report =
+    inspection?.gameId === gameId ? analysis.reports.get(inspection.ply) : null;
   const unsaved =
     position.history.length > 0 ||
     !!position.outcome ||
-    position.startingFen !== initialFen;
+    position.startingFen !== DEFAULT_POSITION;
   useEffect(() => {
     if (!unsaved) return;
     function warn(event: BeforeUnloadEvent) {
@@ -177,13 +238,18 @@ export function Table() {
             Flip board
           </button>
         </div>
-        <Board
-          locked={computerTurn}
-          key={match.gameId}
-          position={position}
-          flipped={flipped}
-          onPlay={(move, promote) => (promote ? show(move) : match.play(move))}
-        />
+        <div className="board-area">
+          <EvalBar score={analysis.current?.score} flipped={flipped} />
+          <Board
+            locked={computerTurn}
+            key={match.gameId}
+            position={position}
+            flipped={flipped}
+            onPlay={(move, promote) =>
+              promote ? show(move) : match.play(move)
+            }
+          />
+        </div>
         <Player
           human={opponent?.human}
           color={flipped ? "b" : "w"}
@@ -249,7 +315,14 @@ export function Table() {
                 side(position.turn) +
                 (position.check ? " in check" : " to move")}
         </div>
-        <History position={position} waiting={computerTurn} />
+        <History
+          position={position}
+          waiting={computerTurn}
+          analysis={analysis}
+          human={opponent?.human}
+          inspect={(ply) => inspect({ ply, gameId })}
+          retry={match.retryAnalysis}
+        />
         <div className="actions">
           <button
             disabled={
@@ -283,6 +356,9 @@ export function Table() {
           </button>
         </div>
       </aside>
+      {report && (
+        <Review report={report} flipped={flipped} close={() => inspect(null)} />
+      )}
       {panel && (
         <GameDialog panel={panel} close={() => show(null)} match={match} />
       )}

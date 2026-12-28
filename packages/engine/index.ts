@@ -58,6 +58,8 @@ function commands({
 }
 
 function variation(line: string): Variation | undefined {
+  // Bounds from an unfinished search are not exact scores.
+  if (/\b(?:lowerbound|upperbound)\b/.test(line)) return;
   const depth = line.match(/\bdepth (\d+)/)?.[1];
   const rank = Number(line.match(/\bmultipv (\d+)/)?.[1] ?? 1);
   const score = line.match(/\bscore (cp|mate) (-?\d+)/);
