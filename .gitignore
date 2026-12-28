@@ -14,3 +14,6 @@ coverage/
 *.sqlite*
 *.db
 .DS_Store
+
+ROADMAP.md
+CHANGELOG.md
