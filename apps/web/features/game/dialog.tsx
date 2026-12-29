@@ -1,3 +1,4 @@
+import { Profile } from "./profile";
 import { useEffect, useRef, useState } from "react";
 import { X, Download } from "lucide-react";
 import { Game, side, type Play } from "@chessmind/chess-core";
@@ -6,7 +7,14 @@ import type { Match } from "./store";
 import { Setup } from "./setup";
 
 export type Panel =
-  "computer" | "new" | "resign" | "draw" | "import" | "export" | Play;
+  | "profile"
+  | "computer"
+  | "new"
+  | "resign"
+  | "draw"
+  | "import"
+  | "export"
+  | Play;
 
 function ImportGame({ load }: { load: (game: Game) => void }) {
   const [format, setFormat] = useState<"PGN" | "FEN">("PGN");
@@ -82,6 +90,7 @@ export function GameDialog({
     typeof panel === "object"
       ? "Promote pawn"
       : {
+          profile: "Local profile",
           new: "New game",
           computer: "Play computer",
           resign: "Resign game",
@@ -98,6 +107,7 @@ export function GameDialog({
           <X size={18} />
         </button>
       </div>
+      {panel === "profile" && <Profile match={match} />}
       {panel === "import" && (
         <ImportGame
           load={(game) => {

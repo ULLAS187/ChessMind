@@ -21,7 +21,7 @@ import type { Opponent } from "./store";
 
 const openingMoves = 10;
 const endgameMaterial = 20;
-const values = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+export const values = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 type Observation = Pick<
   Evidence,
   "phase" | "choices" | "recapture" | "materialGap" | "elapsedMs"
@@ -93,6 +93,14 @@ export function startSession(
   };
 }
 
+export function gamePhase(nonPawn: number, moveNumber: number) {
+  return nonPawn <= endgameMaterial
+    ? "endgame"
+    : moveNumber <= openingMoves
+      ? "opening"
+      : "middlegame";
+}
+
 export function observe(
   session: Session,
   before: Position,
@@ -110,12 +118,7 @@ export function observe(
     0,
   );
   const observation: Observation = {
-    phase:
-      nonPawn <= endgameMaterial
-        ? "endgame"
-        : last.number <= openingMoves
-          ? "opening"
-          : "middlegame",
+    phase: gamePhase(nonPawn, last.number),
     ply: after.history.length,
     choices: before.legal.length,
     recapture:

@@ -18,7 +18,7 @@ If the API is unavailable, check `curl -f http://127.0.0.1:8000/health`, the con
 
 The lockfiles record exact resolutions. Check [Next.js installation](https://nextjs.org/docs/app/getting-started/installation), [Tailwind with Next.js](https://tailwindcss.com/docs/installation/framework-guides/nextjs), [pnpm](https://pnpm.io/installation), [uv](https://docs.astral.sh/uv/getting-started/installation/), [FastAPI](https://fastapi.tiangolo.com/tutorial/), [Vitest](https://vitest.dev/guide/) and [Playwright](https://playwright.dev/docs/intro) when updating. Keep CI tool pins aligned.
 
-Next.js 16 and React 19 provide the App Router. Tailwind 4 uses PostCSS. Lucide supplies interface icons. FastAPI uses Pydantic 2 for the response schema and Uvicorn for ASGI. The knight illustration is original SVG. See package manifests and lockfiles for tooling and transitive dependencies. Defer shadcn/ui until a shared component is needed, SQLAlchemy and Alembic until persistence, and Docker until release preparation.
+Next.js 16 and React 19 provide the App Router. Tailwind 4 uses PostCSS. Lucide supplies interface icons. FastAPI uses Pydantic 2 for the response schema and Uvicorn for ASGI. The knight illustration is original SVG. See package manifests and lockfiles for tooling and transitive dependencies. Defer shadcn/ui until a shared component is needed and Docker until release preparation.
 
 Phase 1 uses [chess.js 1.4.0](https://github.com/jhlywa/chess.js) (BSD-2-Clause) for rules, [react-chessboard 5.12.4](https://github.com/Clariity/react-chessboard) (MIT) for piece rendering and [Zustand 5.1.1](https://github.com/pmndrs/zustand) (MIT) for per-game state. The web runtime uses React 19 and Node 22. Keep upstream notices with distributed code and review piece artwork attribution before release.
 
@@ -42,3 +42,19 @@ Local feedback needs no credentials. The API uses the existing locked [HTTPX](ht
 - **Ollama**. Run Ollama on 127.0.0.1 port 11434 with an installed local model supporting [structured output](https://docs.ollama.com/capabilities/structured-outputs). Set `CHESSMIND_COACH=ollama` and `CHESSMIND_COACH_MODEL` to its installed tag. Use a local model for private play. Slow starts may exceed the four-second deadline.
 
 Run `pnpm api` in that environment. In the game, enable **Share move facts with AI** to send the latest report and subsequent reports. This can incur cloud charges. Leave sharing off to keep coaching local. New games reset sharing. Never expose this unauthenticated local API publicly.
+
+## Local profile
+
+Run these commands from the repository root before using Profile.
+
+```sh
+uv sync --project apps/api --locked
+uv run --directory apps/api alembic upgrade head
+pnpm api
+```
+
+Start `pnpm dev` in another terminal. Both services must use loopback. The default database is `apps/api/chessmind.sqlite3`, ignored by Git. To isolate another player, set `CHESSMIND_DB` to an absolute file path in a private directory before both migration and API startup. Restart the API when changing files. Use a separate empty file for manual deletion tests.
+
+[SQLAlchemy](https://pypi.org/project/SQLAlchemy/) and [Alembic](https://pypi.org/project/alembic/) support Python 3.14 and use the MIT license. The API lockfile pins 2.0.59 and 1.20.1 respectively. Check schema drift with `uv run --directory apps/api alembic check`. Back up the database before changing revisions. Downgrading to base drops all saved games.
+
+Local storage is unencrypted. Anyone with access to the running services or file can access this single profile. Keep it private. Deletion clears database rows and derived statistics. It does not erase downloads, backups, the current board or residual disk data.

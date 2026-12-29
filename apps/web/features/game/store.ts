@@ -18,6 +18,8 @@ export type Opponent = {
   moveTimeMs: number;
 };
 export type Match = {
+  recordId: () => string;
+  imported: number;
   gameId: number;
   analysisId: number;
   analysis: AnalysisState;
@@ -32,6 +34,11 @@ export type Match = {
   reconnect: (opponent: Opponent | null) => void;
   exportPgn: () => string;
 };
+
+function newRecord() {
+  let id: string | undefined;
+  return () => (id ??= crypto.randomUUID());
+}
 
 export function createMatch() {
   let game = new Game();
@@ -66,6 +73,8 @@ export function createMatch() {
       }));
     }
     return {
+      recordId: newRecord(),
+      imported: 0,
       gameId: 0,
       analysisId: 0,
       analysis: emptyAnalysis(),
@@ -92,6 +101,8 @@ export function createMatch() {
         const position = game.snapshot();
         turnStart = performance.now();
         set((state) => ({
+          recordId: newRecord(),
+          imported: position.history.length,
           gameId: state.gameId + 1,
           analysis: emptyAnalysis(),
           position,

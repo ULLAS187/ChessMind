@@ -98,6 +98,7 @@ function record(move: Move) {
   return {
     from: move.from,
     to: move.to,
+    piece: move.piece,
     san: move.san,
     uci: move.lan,
     before: move.before,

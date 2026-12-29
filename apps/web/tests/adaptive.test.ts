@@ -4,7 +4,11 @@ import type { Engine, SearchResult } from "@chessmind/engine";
 import { connectAnalysis } from "../features/game/analysis";
 import { connectComputer } from "../features/game/computer";
 import { createMatch } from "../features/game/store";
-import { applyReports, selectReply } from "../features/game/adaptive";
+import {
+  applyReports,
+  selectReply,
+  gamePhase,
+} from "../features/game/adaptive";
 
 const options = {
   human: "w",
@@ -155,4 +159,10 @@ it("keeps playing when analysis fails and counts the missed report once on retry
   expect(computer.search).toHaveBeenCalledOnce();
   retry();
   stop?.();
+});
+
+it("uses the same material and move cutoffs for play and saved history", () => {
+  expect(gamePhase(21, 10)).toBe("opening");
+  expect(gamePhase(21, 11)).toBe("middlegame");
+  expect(gamePhase(20, 1)).toBe("endgame");
 });

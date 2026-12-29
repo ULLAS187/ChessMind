@@ -390,6 +390,7 @@ export function Table() {
             <Download size={16} />
             Export PGN
           </button>
+          <button onClick={() => show("profile")}>Profile</button>
         </div>
       </aside>
       {report && (

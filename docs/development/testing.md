@@ -80,3 +80,12 @@ The browser tests script the opening replies and run real Stockfish feature extr
 - For a provider smoke test, follow [setup](setup.md#optional-ai-coach). Enable sharing on a game you agree to share. Check the provider label and inspect the request for the three move roles and absence of credentials. A timeout or invalid plan leaves the Local label.
 
 The API tests mock provider HTTP responses and cover altered references, extra claims, timeout, cache expiry and usage limits. Browser tests use real Stockfish, a local-only API and intercepted model responses. They exercise challenge mode, opt-in sharing, slow and failed requests, the production proxy and narrow screens without contacting cloud services.
+
+## Local profile
+
+Use an isolated database per [setup](setup.md#local-profile). Automated tests use disposable SQLite files and synthetic evidence fixtures. No human improvement study was performed.
+
+1. Start Adaptive as White. Import PGN `1. f3 e5 *` and play g4. Wait for Qh4# and grading. Open Profile, save twice and export JSON.
+2. Verify one game, two imported plies, the g4 adjustment and the reply settings. Check that error rates remain null and clock groups empty. Restart the API and export again to verify persistence.
+3. Play a local game, resign after both sides move and select your side before saving. Check that only that side contributes. Stop the API and retry export. The board should remain usable.
+4. Restart the API. Cancel deletion and verify history remains. On the disposable database only, confirm deletion and check the next export has no games or ratings.

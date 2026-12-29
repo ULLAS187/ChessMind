@@ -33,7 +33,7 @@ sequenceDiagram
     end
 ```
 
-No player data is collected. The theme follows the system unless toggled for the current page.
+The status check collects no player data. The theme follows the system unless toggled for the current page.
 
 ## Computer turns
 
@@ -128,7 +128,7 @@ Validate every move at the core boundary. Tie asynchronous results to game and p
 
 1. A new standard adaptive game with assistance enabled waits for 20 plies. Imported histories and custom positions skip inference.
 2. A temporary Stockfish worker replays the opening. It clears state between depth-five searches to match training. Existing play and grading workers continue independently.
-3. The browser posts aggregate features to the same-origin proxy. The proxy calls FastAPI. Only the browser sees the optional long-term rating.
+3. The browser posts aggregate features to the same-origin proxy. The proxy calls FastAPI. Inference excludes the optional long-term rating.
 4. The browser validates the version and numeric ranges. Later human move reports can use the estimate. Earlier decisions remain unchanged.
 5. A five-second deadline covers extraction and transport. Failure leaves the heuristic active. Game replacement, completion and unmount cancel pending work. Game identity and abort checks discard late results.
 
@@ -138,3 +138,9 @@ Validate every move at the core boundary. Tie asynchronous results to game and p
 2. With sharing enabled and feedback visible, the browser sends the report facts and level through the same-origin coaching proxy.
 3. FastAPI checks the schema and cache. Within budget it requests a structured plan from the configured provider. Invalid plans use deterministic defaults.
 4. The browser checks role-specific move references and the allowed style and tip before rendering. It never displays raw provider text. Turning off sharing, changing level, hiding feedback, replacing a report or starting a game cancels the pending browser request. An upstream request already sent may finish within its deadline.
+
+## Local profile
+
+After a result and all move reports, **Save game** sends an immutable snapshot through the same-origin profile route. Local players select one side explicitly. Computer games use the assigned human color. A new game or import gets a fresh identifier. Retry keeps the identifier. No profile requests run during normal play.
+
+FastAPI validates the snapshot and writes one transaction. Export reads the saved games in insertion order and derives statistics from that same collection. Confirmed deletion removes the source records together. No separate aggregate cache remains. Profile operations never send data to coaching or inference.

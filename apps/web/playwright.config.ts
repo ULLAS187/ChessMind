@@ -1,3 +1,6 @@
+import { randomUUID } from "node:crypto";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { defineConfig } from "@playwright/test";
 
 const baseURL = "http://127.0.0.1:3100";
@@ -8,9 +11,12 @@ export default defineConfig({
   webServer: [
     {
       command:
-        "uv run --directory ../api uvicorn app.main:app --host 127.0.0.1 --port 8100",
+        "uv run --directory ../api alembic upgrade head && uv run --directory ../api uvicorn app.main:app --host 127.0.0.1 --port 8100",
       url: api + "/health",
-      env: { CHESSMIND_COACH: "local" },
+      env: {
+        CHESSMIND_COACH: "local",
+        CHESSMIND_DB: join(tmpdir(), `chessmind-${randomUUID()}.sqlite3`),
+      },
     },
     {
       command: "pnpm start -p 3100",

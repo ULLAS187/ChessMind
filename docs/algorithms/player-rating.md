@@ -1,6 +1,6 @@
 # Estimating pre-game ratings
 
-The [offline pipeline](../../ml/README.md) predicts a source-specific player rating from a 20-ply opening. The browser can use this prediction alongside a manually supplied long-term estimate in [adaptive play](adaptive-difficulty.md#optional-opening-estimate). There is no persistent player rating.
+The [offline pipeline](../../ml/README.md) predicts a source-specific player rating from a 20-ply opening. The browser can use this prediction alongside a manually supplied long-term estimate in [adaptive play](adaptive-difficulty.md#optional-opening-estimate). Saved games retain available estimates separately.
 
 ## Opening features
 
@@ -42,3 +42,15 @@ RMSE = sqrt(mean((estimate - rating)^2))
 ```
 
 Compare predicted and observed bands below 1400, 1400 through 1799 and 1800 or above. Report overall accuracy and errors by observed band. Split conformal calibration takes the absolute residual at one-based rank `ceil((n + 1) × 0.90)` from sorted calibration errors. The interval extends this distance on both sides. Coverage depends on exchangeability. An individual prediction or a different rating pool has no guaranteed accuracy.
+
+## Local player history
+
+The profile records self-reported long-term ratings and optional opening predictions separately in save order. Predictions include model version, interval radius and confidence. A game without either contributes no rating observation. Difficulty targets, actual search settings and controller performance remain separate. No rating is inferred from an opponent setting. Saving never changes the next game.
+
+Only live moves by the selected player count. Ignore imported prefixes, Low confidence, Forced and Facing mate. Count Mistake, Blunder and Missed mate as errors. Use the moved piece before promotion. Phase uses pre-move material across both sides. With at most 20 non-pawn points (knight or bishop 3, rook 5, queen 9), use endgame. Otherwise use opening through full move 10 and middlegame thereafter.
+
+Experimental constants live in `apps/api/app/profile.py`. For each group show counts immediately. Report errors divided by eligible moves only after 12 moves across at least three games. Until then rate and recurrence are null. Recurrence requires errors in three distinct games. It measures repetition, without establishing disproportionate weakness or a cause. For tactics require the overall sample minimum and three distinct games with a missed mate or the same verified motif in Stockfish's best reply after an error. A possible reply need not have been played.
+
+Group known pre-move clock readings at or below 30,000 ms as pressure and larger readings as regular. Untimed web games leave this field absent. Thinking duration alone says nothing about time remaining.
+
+Close each non-overlapping progress window at the first game boundary satisfying both minima. Record the previous error rate minus the current rate. Positive differences indicate fewer observed errors per eligible move. The first window has no comparison. Incomplete windows contribute to overall counts only. Opponent, position, search depth and selective saving can change rates. These descriptive statistics cannot establish a skill gain.

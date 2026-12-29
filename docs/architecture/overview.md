@@ -30,7 +30,7 @@ The TypeScript workspace `@chessmind/evaluation` consumes the engine interface a
 
 The browser creates a separate Stockfish worker for analysis on the first move or a nonterminal custom starting position. Chess core resolves a terminal FEN without worker startup. A single queue processes one search at a time, gives recent moves priority and reuses adjacent scores by ply within the same game. Each new ply enters a stack once. An imported main line fills in from the end. New moves can arrive while a search is running. Each score stays attached to its own ply. Replacing a game, retrying or leaving the page cancels the old connection. An ended game releases the analysis worker after completing pending reports.
 
-Analysis failures leave the game and playing worker operational. Retry starts a new analysis pass. Move reports and scores exist only in browser memory. The summary follows the latest human move in computer play and the latest move in local play. Both sides remain inspectable in history. The optional alternative diagram uses the board before that move and cannot alter play. See [scoring and confidence](../algorithms/move-classification.md).
+Analysis failures leave the game and playing worker operational. Retry starts a new analysis pass. Live reports and scores stay in browser memory until an explicit profile save. The summary follows the latest human move in computer play and the latest move in local play. Both sides remain inspectable in history. The optional alternative diagram uses the board before that move and cannot alter play. See [scoring and confidence](../algorithms/move-classification.md).
 
 ## Phase 4 adaptive opponent
 
@@ -89,3 +89,7 @@ The browser owns feature extraction, deadlines and response validation. The stan
 The browser owns deterministic explanations, hint visibility and the final validation of move references. The FastAPI service accepts structured reports and returns teaching plans through a provider-independent interface. The Gemini and Ollama adapters own credentials, provider requests and response decoding. The service bounds provider usage and caches validated plans in memory.
 
 Coaching reads analysis reports without writing to the match store. No coaching result can make a move, change a grade or adjust difficulty. See [grounding and challenge behavior](../algorithms/coaching.md).
+
+## Phase 8 local profiles
+
+The API separates HTTP handling (`profile_routes.py`), Pydantic contracts (`records.py`), SQLAlchemy Core persistence (`storage.py`) and pure aggregation (`profile.py`). Alembic revision 0001 uses portable integer, string and JSON columns. Each immutable game includes ordered plies and optional adaptation events in one JSON document. The unique game identifier prevents retries from inflating evidence. Reads rebuild profiles in memory, with cost proportional to saved history. Only SQLite has been tested. The [profile contract](../api/overview.md#local-profile) assumes one trusted local user.
