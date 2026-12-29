@@ -77,3 +77,9 @@ These observations guide independent implementation. Check provenance and licens
 Each analysis connection owns an append-only log keyed by ply. Each published snapshot captures the insertion count. Its lookup hides later reports even when the worker scores plies out of order. A retry or new game creates a fresh log. Snapshot creation takes constant work. Rendering the full move list and sending the engine the position history still scale with game length.
 
 The adaptive dialog builds its history only while open. It reuses the sorted events until the adjustment or reply list changes.
+
+## Optional model assistance
+
+The API owns a reviewed copy of the January numeric artifact in `apps/api/app/opening.json`. It verifies the content fingerprint, schema, depth and expected version on each prediction. Updating it requires reviewing the model card, updating both version checks and rerunning parity tests. The API has no training runtime dependency.
+
+The browser owns feature extraction, deadlines and response validation. The standalone controller accepts a numeric skill signal. It keeps move quality separate from rating. Stockfish still supplies every candidate move. See [data flow](data-flow.md#assisted-games) and the [API contract](../api/overview.md).

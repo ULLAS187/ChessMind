@@ -6,6 +6,7 @@ export type Search = {
   multiPV: number;
   moveTimeMs: number;
   depth?: number;
+  independent?: boolean;
 };
 
 export type Variation = {
@@ -34,6 +35,7 @@ function commands({
   multiPV,
   moveTimeMs,
   depth,
+  independent,
 }: Search) {
   for (const [value, min, max] of [
     [skill, 0, 20],
@@ -50,6 +52,7 @@ function commands({
   )
     throw Error("Invalid UCI position");
   return [
+    ...(independent ? ["setoption name Hash value 1", "ucinewgame"] : []),
     "setoption name Skill Level value " + skill,
     "setoption name MultiPV value " + multiPV,
     "position fen " + fen + (moves.length ? " moves " + moves.join(" ") : ""),

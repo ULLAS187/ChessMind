@@ -1,6 +1,6 @@
 # Opening rating research
 
-The offline experiment estimates one player's pre-game PGN rating from the first ten full moves. The [model card](MODEL_CARD.md) and [experiment report](../benchmarks/opening-rating.md) document the measured limits. Gameplay still uses the heuristic controller.
+The offline experiment estimates one player's pre-game PGN rating from the first ten full moves. The [model card](MODEL_CARD.md) and [experiment report](../benchmarks/opening-rating.md) document the measured limits. The API uses a reviewed copy of the January model for optional assistance. Training never updates that copy automatically.
 
 ## Reproduce the public run
 

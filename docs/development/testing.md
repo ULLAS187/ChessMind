@@ -62,3 +62,12 @@ Run `pnpm --filter @chessmind/adaptive-engine test` for estimator, stability and
 Root checks also run Ruff, strict mypy and pytest in the research environment. Run `uv run --directory ml --locked pytest` for isolated verification. Tests exercise PGN rejection, compressed input, fixed feature order, real Stockfish, identity and prefix separation, held-out label isolation, interval ranks and JSON reconstruction. Numerical fixtures only test implementation invariants.
 
 Follow the [reproduction commands](../../ml/README.md#reproduce-the-public-run). Check that 326 rows survive and the four splits contain 195, 49, 33 and 49 games. Confirm that both JSON files share a version. Compare held-out scores to the [experiment report](../../benchmarks/opening-rating.md). Repeating the run requires fresh output names.
+
+## Optional ML assistance
+
+1. Start `pnpm api` and `pnpm dev` separately after [setup](setup.md). Open the game. Select Play computer, Adaptive and ML assistance. Enter 1700 or leave the rating blank.
+2. Start a standard game. Play ten full moves. Inspect the difficulty target and the network request to `/api/inference`. Verify ten statistics, schema and depth. The entered rating and move list stay local.
+3. Check the model version, interval, confidence and latency. Play another non-forced move and inspect difficulty history after grading.
+4. Stop the API. Repeat with a new assisted game. Confirm the unavailable message and a legal computer reply after move eleven. Without assistance there should be no inference request.
+
+The browser tests script the opening replies and run real Stockfish feature extraction. They check training parity and continued play after a blocked request. Unit tests cover resets, termination, malformed outputs and timeout. Run [the paired simulation](../../benchmarks/README.md#assisted-adaptation) for latency and controller measurements.

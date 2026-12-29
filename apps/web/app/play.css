@@ -466,6 +466,7 @@ dialog p[role="alert"] {
   flex: 1;
   padding: 9px 4px;
 }
+.setup input[type="number"],
 .setup select {
   display: block;
   width: 100%;

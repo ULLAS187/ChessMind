@@ -23,11 +23,13 @@ pnpm dev
 
 Open [ChessMind](http://127.0.0.1:3000). For keyboard play, tab into the board, navigate with arrow keys, select both squares using Enter or Space and press Escape to cancel selection. See the [manual checks](docs/development/testing.md#local-play).
 
-The API is optional for play. For [system status](http://127.0.0.1:3000/status), run `uv sync --project apps/api --locked` and `pnpm api` in a second terminal. The [API explorer](http://127.0.0.1:8000/docs) describes the health endpoint.
+The API is optional for play. For [system status](http://127.0.0.1:3000/status), run `uv sync --project apps/api --locked` and `pnpm api` in a second terminal. The [API explorer](http://127.0.0.1:8000/docs) describes health and inference.
+
+**Experimental ML assistance.** Run both services. Choose **Play computer**, **Adaptive**, then **ML assistance**. Optionally enter your long-term Lichess rating. After ten full moves, the browser sends ten opening statistics to the configured API. Your rating and game history stay local. Select the difficulty target to inspect the estimate, uncertainty and timing. If estimation fails, adaptive play continues. See the [comparison](benchmarks/README.md#assisted-adaptation).
 
 ## Offline rating research
 
-The [training guide](ml/README.md) explains how to prepare rated PGNs and compare rating estimates using Stockfish opening analysis. The [experiment report](benchmarks/opening-rating.md) covers held-out errors and uncertainty. Gameplay runs independently of the trained model.
+The [training guide](ml/README.md) explains how to prepare rated PGNs and compare rating estimates using Stockfish opening analysis. The [experiment report](benchmarks/opening-rating.md) covers held-out errors and uncertainty. Adaptive play defaults to the heuristic controller.
 
 ## Explore the project
 

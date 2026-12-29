@@ -15,7 +15,8 @@
     "e2e": "pnpm --filter @chessmind/web e2e",
     "format": "prettier --write . && uv run --project apps/api ruff format apps/api && uv run --directory ml --locked ruff format research tests",
     "format:check": "prettier --check . && uv run --project apps/api ruff format --check apps/api && uv run --directory ml --locked ruff format --check research tests",
-    "simulate": "pnpm --filter @chessmind/adaptive-engine exec tsc index.ts --target es2022 --module commonjs --skipLibCheck --outDir ../../benchmarks/.simulation_cache && node benchmarks/adaptive.mjs"
+    "simulate": "pnpm --filter @chessmind/adaptive-engine exec tsc index.ts --target es2022 --module commonjs --skipLibCheck --outDir ../../benchmarks/.simulation_cache && node benchmarks/adaptive.mjs",
+    "simulate:ml": "pnpm --filter @chessmind/adaptive-engine exec tsc index.ts --target es2022 --module commonjs --skipLibCheck --outDir ../../benchmarks/.simulation_cache && node benchmarks/inference.mjs"
   },
   "devDependencies": {
     "prettier": "^3.6.0"

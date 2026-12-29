@@ -14,6 +14,16 @@ export function Setup({
 }) {
   const [bot, setBot] = useState(computer);
   const [adaptive, setAdaptive] = useState(initial?.adaptive ?? false);
+  const [assist, setAssist] = useState(initial?.assist ?? false);
+  const [prior, setPrior] = useState(initial?.prior?.toString() ?? "");
+  const invalid =
+    bot &&
+    adaptive &&
+    assist &&
+    prior !== "" &&
+    (!Number.isInteger(Number(prior)) ||
+      Number(prior) < 100 ||
+      Number(prior) > 4000);
   const [color, setColor] = useState<"w" | "b" | "random">(
     initial?.human ?? "w",
   );
@@ -66,8 +76,39 @@ export function Setup({
               </button>
             </div>
             {adaptive && (
+              <>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={assist}
+                    onChange={(e) => setAssist(e.target.checked)}
+                  />{" "}
+                  ML assistance · experimental
+                </label>
+                {assist && (
+                  <label>
+                    Long-term Lichess rating (optional)
+                    <input
+                      type="number"
+                      min="100"
+                      max="4000"
+                      value={prior}
+                      onChange={(e) => setPrior(e.target.value)}
+                    />
+                    {invalid && (
+                      <span role="alert">
+                        Enter a whole rating from 100 to 4000.
+                      </span>
+                    )}
+                  </label>
+                )}
+              </>
+            )}
+            {adaptive && (
               <p className="mode-help">
-                Strength changes gradually with your recent moves.
+                {assist
+                  ? "After 10 full moves, opening statistics go to the configured API. Your rating stays local."
+                  : "Strength changes gradually with your recent moves."}
               </p>
             )}
           </fieldset>
@@ -102,6 +143,7 @@ export function Setup({
       <p>Starting a new game replaces the current one.</p>
       <button
         className="primary"
+        disabled={invalid}
         onClick={() =>
           start(
             bot
@@ -114,6 +156,9 @@ export function Setup({
                       : color,
                   level,
                   adaptive,
+                  assist: adaptive && assist,
+                  prior:
+                    adaptive && assist && prior ? Number(prior) : undefined,
                   moveTimeMs: time,
                 }
               : null,

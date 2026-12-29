@@ -42,3 +42,17 @@ Each scenario uses 16 synthetic human moves with 32 legal choices, balanced mate
 Fixed Club always requests skill 10 and three lines. Adaptive Club starts at target 10 and requests skill 20 with four lines. Its depth cap and selection policy vary. The target and Stockfish skill use separate scales.
 
 To isolate selection, each turn supplies the same three synthetic depth-eight scores of +200, +175 and +135 cp. The selection seed is 4231 plus the zero-based turn index. The struggling scenario used the wider forgiveness margin once. The others never exceeded the normal gap. These fixtures exercise controller behavior only. They provide no engine strength calibration, human outcomes or win rates.
+
+## Assisted adaptation
+
+Run `pnpm api` on loopback port 8000, then `pnpm simulate:ml` in another terminal. The [script](inference.mjs) uses White's measured opening features from the browser fixture through 10...Nbd7. It sends one warm-up and 30 timed requests directly to FastAPI. The local run measured median / p95 of 2.53 / 4.73 ms round trip and 0.167 / 0.259 ms for inference. Browser extraction and the Next.js proxy are excluded. Timing depends on the machine.
+
+Model `linear-v1-d8f20d616113` returned 1611.51 ± 353.06 with influence confidence 0.294. Replay eight identical synthetic follow-up observations from target 10 and an empty evidence window.
+
+| Controller                         | Final target |
+| ---------------------------------- | -----------: |
+| Heuristic                          |      10.2294 |
+| Assisted                           |      10.3234 |
+| Assisted with long-term input 1700 |      10.3881 |
+
+This isolates the change in target. It measures neither human outcomes nor improved playing strength.

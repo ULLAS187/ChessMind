@@ -12,6 +12,8 @@ import { createStore } from "zustand/vanilla";
 export type Opponent = {
   human: Color;
   adaptive?: boolean;
+  assist?: boolean;
+  prior?: number;
   level: keyof typeof presets;
   moveTimeMs: number;
 };
@@ -87,13 +89,14 @@ export function createMatch() {
       },
       replace(next, opponent = get().opponent) {
         game = next;
+        const position = game.snapshot();
         turnStart = performance.now();
         set((state) => ({
           gameId: state.gameId + 1,
           analysis: emptyAnalysis(),
-          position: game.snapshot(),
+          position,
           opponent,
-          session: startSession(opponent),
+          session: startSession(opponent, position),
           status: opponent ? "loading" : "ready",
         }));
       },

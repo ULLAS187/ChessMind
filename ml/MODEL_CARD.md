@@ -1,6 +1,6 @@
 # Model card · Opening rating regression
 
-**Version** `linear-v1-d8f20d616113` uses the `opening-v1` schema. This is a local research model for studying how much information ten moves provide about a player's recorded rating. No web or API component loads it.
+**Version** `linear-v1-d8f20d616113` uses the `opening-v1` schema. This is a local research model for studying how much information ten moves provide about a player's recorded rating. The optional inference API loads a pinned numeric copy. Its wide interval limits its influence on adaptive play.
 
 ## Intended use
 

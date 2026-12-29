@@ -98,7 +98,7 @@ After 850 ms or an analysis failure the playing worker uses the last available t
 1. Read local PGN or PGN.zst records. Check eligibility and isolate both player identities and exact opening prefixes.
 2. Send only the opening and target color to Stockfish feature extraction. Store the rating separately from the ordered feature vector.
 3. Fit the scaler, baselines and regressors on training rows. Use validation MAE to select a candidate and separate calibration rows for uncertainty.
-4. Evaluate on untouched test rows. Save local numeric JSON and an aggregate report with the same model version. No data flows back into play.
+4. Evaluate on untouched test rows. Save local numeric JSON and an aggregate report with the same model version. Training runs stay isolated.
 
 See the [training protocol](../algorithms/player-rating.md) and [observed results](../../benchmarks/opening-rating.md).
 
@@ -123,3 +123,11 @@ flowchart LR
 ```
 
 Validate every move at the core boundary. Tie asynchronous results to game and position identifiers. Keep optional inference and coaching bounded by timeouts. Default to local private storage when history arrives.
+
+## Assisted games
+
+1. A new standard adaptive game with assistance enabled waits for 20 plies. Imported histories and custom positions skip inference.
+2. A temporary Stockfish worker replays the opening. It clears state between depth-five searches to match training. Existing play and grading workers continue independently.
+3. The browser posts aggregate features to the same-origin proxy. The proxy calls FastAPI. Only the browser sees the optional long-term rating.
+4. The browser validates the version and numeric ranges. Later human move reports can use the estimate. Earlier decisions remain unchanged.
+5. A five-second deadline covers extraction and transport. Failure leaves the heuristic active. Game replacement, completion and unmount cancel pending work. Game identity and abort checks discard late results.

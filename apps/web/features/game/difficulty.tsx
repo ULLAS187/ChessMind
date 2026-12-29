@@ -16,7 +16,7 @@ export function Difficulty({
   failed: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const { state, changes, replies } = session;
+  const { state, changes, replies, inference } = session;
   const [open, setOpen] = useState(false);
   const events = useMemo(
     () => (open ? [...changes, ...replies].sort((a, b) => b.ply - a.ply) : []),
@@ -83,6 +83,39 @@ export function Difficulty({
           !changes.length && (
             <p>Play a move to start estimating your performance.</p>
           )
+        )}
+        {inference && (
+          <section aria-label="ML assistance">
+            <h3>ML assistance</h3>
+            {inference.status === "ready" ? (
+              <p>
+                Opening estimate {Math.round(inference.rating)} ±{" "}
+                {Math.ceil(inference.radius)} · Model confidence{" "}
+                {percent(inference.confidence)}.{" "}
+                {session.prior &&
+                  "Long-term rating " + session.prior + " included."}{" "}
+                <br />
+                {inference.model_version} · API{" "}
+                {inference.latency_ms.toFixed(2)} ms · Total{" "}
+                {Math.round(inference.elapsed)} ms
+              </p>
+            ) : (
+              <p>
+                {inference.status === "ended" ||
+                (inference.status === "waiting" && position.outcome)
+                  ? "Game ended before estimation."
+                  : inference.status === "waiting"
+                    ? "Heuristic until 10 full moves."
+                    : inference.status === "pending"
+                      ? "Estimating. Heuristic active."
+                      : inference.status === "fallback"
+                        ? "Estimate unavailable. Heuristic active. " +
+                          Math.round(inference.elapsed) +
+                          " ms"
+                        : "Imported game. Heuristic active."}
+              </p>
+            )}
+          </section>
         )}
         <h3>Difficulty history</h3>
         <ol>

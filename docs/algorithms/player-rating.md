@@ -1,6 +1,6 @@
 # Estimating pre-game ratings
 
-The [offline pipeline](../../ml/README.md) predicts a source-specific player rating from a 20-ply opening. It makes no changes to the current-game quality estimate, opponent target or engine settings. There is no persistent player rating.
+The [offline pipeline](../../ml/README.md) predicts a source-specific player rating from a 20-ply opening. The browser can use this prediction alongside a manually supplied long-term estimate in [adaptive play](adaptive-difficulty.md#optional-opening-estimate). There is no persistent player rating.
 
 ## Opening features
 

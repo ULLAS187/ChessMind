@@ -169,3 +169,27 @@ describe("candidate policy", () => {
     ).toBe("e2e4");
   });
 });
+
+it("blends optional skill signals within existing bounds and respects forced moves", () => {
+  const signal = { rating: 1900, confidence: 0.3 };
+  const neutral: Evidence = { ...strong, grade: "Inaccuracy", cpLoss: 56 };
+  const baseline = update(start, neutral);
+  expect(
+    update(start, neutral, defaults, { ...signal, confidence: 0 }),
+  ).toEqual(baseline);
+  expect(update(start, { ...strong, choices: 1 }, defaults, signal).state).toBe(
+    start,
+  );
+  const helped = update(start, neutral, defaults, signal);
+  expect(helped.state.target).toBeGreaterThan(baseline.state.target);
+  expect(
+    update(start, neutral, defaults, { ...signal, prior: 1000 }).state.target,
+  ).toBeLessThan(helped.state.target);
+  expect(
+    update(start, neutral, defaults, { ...signal, confidence: 0.1 }).state
+      .target,
+  ).toBeLessThan(helped.state.target);
+  expect(
+    update(start, strong, defaults, signal).state.target,
+  ).toBeLessThanOrEqual(11);
+});

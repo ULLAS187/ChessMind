@@ -44,3 +44,20 @@ target = min(20, max(0, target + min(1, max(-1, step))))
 Zero total weight holds the previous state. Mean quality between 66% and 78% leaves the target steady. Each update moves at most one point. Old errors can still lower the target after a good move. The history shows the trend, before and after targets, quality and confidence.
 
 All thresholds are experimental. Pass a copy of `defaults` with overrides to `update`, `settings` and `choose` for experiments. Keep positive scales, a positive integer window and probabilities in [0, 1]. Starting levels live in `presets`. See [reply selection](opponent-selection.md) and [seeded simulations](../../benchmarks/README.md#controller-comparison).
+
+## Optional opening estimate
+
+The [January model](../../ml/MODEL_CARD.md) supplies a weak signal after ten full moves. The optional prior is a player-entered long-term Lichess rating (100–4000) kept in memory. Without a prior, use the model alone. Without a valid prediction, keep the original heuristic step.
+
+Experimental defaults use the following equations. Clamp fractions to [0, 1] and signed corrections to [−1, 1].
+
+```text
+rating = 0.60 × prediction + 0.40 × prior
+anchor = 20 × clamp(0.5 + (rating − 1550) / 1000)
+modelConfidence = clamp(1 − radius / 500) × 3 / max(3, largest absolute standardized feature)
+weight = 0.25 × modelConfidence × (1 − currentGameConfidence / 2)
+correction = evidenceWeight × signedClamp((anchor − target) / 4)
+step = (1 − weight) × heuristicStep + weight × correction
+```
+
+Wide intervals and unusual inputs reduce influence. Confidence here controls weighting and has no probability interpretation. The current model contributes at most 7.35% of the blend. Current-game evidence progressively reduces its influence. Forced moves and facing mate still hold the target. Keep the one-level step limit and 0–20 bounds. This mapping has no Elo calibration.

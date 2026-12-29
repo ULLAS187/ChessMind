@@ -18,6 +18,10 @@ export const defaults = {
   neutral: 0.72,
   deadBand: 0.06,
   smoothing: 0.22,
+  ratingCenter: 1550,
+  ratingSpan: 1000,
+  modelWeight: 0.25,
+  priorWeight: 0.4,
   maxStep: 1,
   lowWeight: 0.35,
   moderateWeight: 0.75,
@@ -114,7 +118,18 @@ function sample(e: Evidence, c: Config): Sample {
   return { quality, weight: clamp(weight) };
 }
 
-export function update(state: State, e: Evidence, c: Config = defaults) {
+export type SkillSignal = {
+  rating: number;
+  confidence: number;
+  prior?: number;
+};
+
+export function update(
+  state: State,
+  e: Evidence,
+  c: Config = defaults,
+  signal?: SkillSignal,
+) {
   if (e.choices <= 1 || e.grade === "Forced")
     return { state, reason: "Only legal move. Target held." };
   if (e.grade === "Facing mate")
@@ -141,13 +156,41 @@ export function update(state: State, e: Evidence, c: Config = defaults) {
     clamp(total / c.evidence) * clamp(1 - c.inconsistency * spread);
   const offset = performance - c.neutral;
   const drive = Math.sign(offset) * Math.max(0, Math.abs(offset) - c.deadBand);
-  const step = scale * c.smoothing * drive * confidence * current.weight;
+  let step = scale * c.smoothing * drive * confidence * current.weight;
+  let assisted = false;
+  if (
+    signal &&
+    Number.isFinite(signal.rating) &&
+    Number.isFinite(signal.confidence) &&
+    signal.confidence > 0
+  ) {
+    const rating =
+      signal.prior !== undefined && Number.isFinite(signal.prior)
+        ? signal.rating * (1 - c.priorWeight) + signal.prior * c.priorWeight
+        : signal.rating;
+    const anchor =
+      scale * clamp(0.5 + (rating - c.ratingCenter) / c.ratingSpan);
+    const weight =
+      c.modelWeight * clamp(signal.confidence) * (1 - confidence / 2);
+    step =
+      (1 - weight) * step +
+      weight *
+        clamp(current.weight) *
+        Math.max(-1, Math.min(1, (anchor - state.target) / 4));
+    assisted = true;
+  }
   const target = clamp(
     state.target + Math.sign(step) * clamp(Math.abs(step), c.maxStep),
     scale,
   );
-  const trend =
-    target > state.target
+  const trend = assisted
+    ? "Recent play and the confidence-weighted opening estimate. Target " +
+      (target > state.target
+        ? "raised."
+        : target < state.target
+          ? "lowered."
+          : "held.")
+    : target > state.target
       ? "Strong recent play. Target raised."
       : target < state.target
         ? "Recent errors. Target lowered."

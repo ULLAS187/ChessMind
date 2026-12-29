@@ -9,7 +9,12 @@ import {
   type Evidence,
   type Selection,
 } from "@chessmind/adaptive-engine";
-import { permitsDraw, toUci, type Position } from "@chessmind/chess-core";
+import {
+  DEFAULT_POSITION,
+  permitsDraw,
+  toUci,
+  type Position,
+} from "@chessmind/chess-core";
 import type { SearchResult } from "@chessmind/engine";
 import type { AnalysisState } from "./analysis";
 import type { Opponent } from "./store";
@@ -39,7 +44,22 @@ export type Decision = Selection & {
   moveTimeMs: number;
   waiting: boolean;
 };
+export type Inference =
+  | { status: "waiting" | "pending" | "ineligible" | "ended" }
+  | { status: "fallback"; elapsed: number }
+  | {
+      status: "ready";
+      rating: number;
+      confidence: number;
+      radius: number;
+      model_version: string;
+      latency_ms: number;
+      elapsed: number;
+    };
+
 export type Session = {
+  inference?: Inference;
+  prior?: number;
   state: State;
   seed: number;
   start: number;
@@ -48,11 +68,23 @@ export type Session = {
   replies: Decision[];
 };
 
-export function startSession(opponent: Opponent | null): Session | null {
+export function startSession(
+  opponent: Opponent | null,
+  position: Position,
+): Session | null {
   if (!opponent?.adaptive) return null;
   const start = presets[opponent.level].start;
   return {
     start,
+    prior: opponent.prior,
+    inference: opponent.assist
+      ? {
+          status:
+            position.history.length || position.startingFen !== DEFAULT_POSITION
+              ? "ineligible"
+              : "waiting",
+        }
+      : undefined,
     state: initial(start),
     seed: Math.floor(Math.random() * 2 ** 32),
     pending: [],
@@ -112,14 +144,22 @@ export function applyReports(
         : report.confidence === "Moderate"
           ? "moderate"
           : "high";
-    const { state, reason } = update(next.state, {
-      ...observation,
-      cpLoss: report.cp,
-      chanceChange: report.change,
-      grade: report.grade,
-      reliability,
-      tactical: report.motifs.length > 0,
-    });
+    const prediction = next.inference;
+    const { state, reason } = update(
+      next.state,
+      {
+        ...observation,
+        cpLoss: report.cp,
+        chanceChange: report.change,
+        grade: report.grade,
+        reliability,
+        tactical: report.motifs.length > 0,
+      },
+      undefined,
+      observation.ply > 20 && prediction?.status === "ready"
+        ? { ...prediction, prior: next.prior }
+        : undefined,
+    );
     const serious =
       reliability !== "low" &&
       (report.grade === "Blunder" || report.grade === "Missed mate");

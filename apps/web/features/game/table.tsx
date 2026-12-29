@@ -19,6 +19,7 @@ import {
   type Color,
 } from "@chessmind/chess-core";
 import { Board, Piece } from "./board";
+import { connectInference } from "./inference";
 import { connectComputer } from "./computer";
 import { createMatch } from "./store";
 import { connectAnalysis, type AnalysisState } from "./analysis";
@@ -183,6 +184,7 @@ export function Table() {
   const match = useStore(store);
   const { position, gameId, opponent, status } = match;
   const computerTurn = !!opponent && opponent.human !== position.turn;
+  useEffect(() => connectInference(store), [store, gameId]);
   useEffect(() => connectComputer(store), [store, gameId]);
   const { analysis, analysisId } = match;
   useEffect(() => connectAnalysis(store), [store, gameId, analysisId]);
