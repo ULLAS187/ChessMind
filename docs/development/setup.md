@@ -33,3 +33,12 @@ The engine runs as a classic Web Worker using [UCI commands](https://official-st
 Play only requires the web dependencies. Full verification also uses the separate locked Python 3.14.4 environment under `ml/`. The [training guide](../../ml/README.md) covers PGN sources, permissions and optional downloads. Tests require no dataset download.
 
 The pinned [chess 2.1.0](https://pypi.org/project/chess/2.1.0/) distribution provides python-chess under GPL-3.0-or-later. [NumPy 2.4.2](https://pypi.org/project/numpy/2.4.2/) uses BSD terms with additional bundled licenses. [scikit-learn 1.8.0](https://pypi.org/project/scikit-learn/1.8.0/) uses BSD-3-Clause. Python's [compression.zstd](https://docs.python.org/3.14/library/compression.zstd.html) reads compressed inputs. Keep these research dependencies out of the API environment. Review all licensing obligations before redistribution.
+
+## Optional AI coach
+
+Local feedback needs no credentials. The API uses the existing locked [HTTPX](https://www.python-httpx.org/) 0.28.1 dependency (BSD-3-Clause) at runtime for asynchronous provider requests. Choose one provider in the API process environment. Restart the API after changing settings.
+
+- **Gemini**. Set `CHESSMIND_COACH=gemini`, `CHESSMIND_COACH_MODEL` to a supported model ID without the models/ prefix and `GEMINI_API_KEY` through your server-side secret manager. Use a model supporting [structured JSON output](https://ai.google.dev/gemini-api/docs/structured-output). Keep the key out of web environment files, shell history and Git.
+- **Ollama**. Run Ollama on 127.0.0.1 port 11434 with an installed local model supporting [structured output](https://docs.ollama.com/capabilities/structured-outputs). Set `CHESSMIND_COACH=ollama` and `CHESSMIND_COACH_MODEL` to its installed tag. Use a local model for private play. Slow starts may exceed the four-second deadline.
+
+Run `pnpm api` in that environment. In the game, enable **Share move facts with AI** to send the latest report and subsequent reports. This can incur cloud charges. Leave sharing off to keep coaching local. New games reset sharing. Never expose this unauthenticated local API publicly.

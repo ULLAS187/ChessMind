@@ -83,3 +83,9 @@ The adaptive dialog builds its history only while open. It reuses the sorted eve
 The API owns a reviewed copy of the January numeric artifact in `apps/api/app/opening.json`. It verifies the content fingerprint, schema, depth and expected version on each prediction. Updating it requires reviewing the model card, updating both version checks and rerunning parity tests. The API has no training runtime dependency.
 
 The browser owns feature extraction, deadlines and response validation. The standalone controller accepts a numeric skill signal. It keeps move quality separate from rating. Stockfish still supplies every candidate move. See [data flow](data-flow.md#assisted-games) and the [API contract](../api/overview.md).
+
+## Move coaching
+
+The browser owns deterministic explanations, hint visibility and the final validation of move references. The FastAPI service accepts structured reports and returns teaching plans through a provider-independent interface. The Gemini and Ollama adapters own credentials, provider requests and response decoding. The service bounds provider usage and caches validated plans in memory.
+
+Coaching reads analysis reports without writing to the match store. No coaching result can make a move, change a grade or adjust difficulty. See [grounding and challenge behavior](../algorithms/coaching.md).

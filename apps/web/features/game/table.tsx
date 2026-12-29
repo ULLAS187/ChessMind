@@ -24,6 +24,7 @@ import { connectComputer } from "./computer";
 import { createMatch } from "./store";
 import { connectAnalysis, type AnalysisState } from "./analysis";
 import { EvalBar, Grade, Review } from "./review";
+import { Coach } from "./coach";
 import { Difficulty } from "./difficulty";
 import { GameDialog, type Panel } from "./dialog";
 
@@ -53,6 +54,9 @@ function Player({
 }
 
 function History({
+  challenge,
+  toggle,
+  gameId,
   position,
   waiting,
   analysis,
@@ -61,6 +65,9 @@ function History({
   retry,
 }: {
   position: Position;
+  challenge: boolean;
+  toggle: (on: boolean) => void;
+  gameId: number;
   waiting: boolean;
   analysis: AnalysisState;
   human?: Color;
@@ -97,90 +104,102 @@ function History({
     );
   }
   return (
-    <section className="history">
-      <h2>
-        <ListOrdered size={19} />
-        Move history<span>{moves.length}</span>
-      </h2>
-      {analysis.failed ? (
-        <button className="summary" onClick={retry}>
-          Analysis unavailable · Retry analysis
-        </button>
-      ) : latest ? (
-        <button className="summary" onClick={() => inspect(recent)}>
-          <Grade grade={latest.grade} />
-          <strong>
-            {latest.move.san} · {latest.grade}
-          </strong>
-          <span>
-            {latest.alternative
-              ? "Instead " + latest.alternative.san
-              : "Details"}
-          </span>
-        </button>
-      ) : recent > 0 ? (
-        <div className="summary">Analyzing move…</div>
-      ) : null}
-      {!moves.length ? (
-        <div className="empty">
-          <svg
-            viewBox="0 0 120 84"
-            width="108"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            aria-hidden
-          >
-            <path
-              d="M15 61H38V19H76"
-              strokeDasharray="4 5"
-              strokeLinecap="round"
-            />
-            <circle cx="14" cy="61" r="4" fill="currentColor" />
-            <path d="M69 12l8 7-8 7" />
-            <path
-              d="M49 72h55m-50-6q0-7 7-9l6-15-9 4-6-6 12-16 1-8 8 5q25 2 25 45H54Z"
-              fill="var(--panel)"
-              strokeLinejoin="round"
-              transform="translate(1 5)"
-            />
-            <circle cx="70" cy="35" r="2" fill="currentColor" />
-          </svg>
-          <strong>No moves yet</strong>
-          <p>
-            {waiting
-              ? "Waiting for the first move."
-              : "Make a move to start the game."}
-          </p>
-        </div>
-      ) : (
-        <div className="moves" ref={ref}>
-          <table aria-label="Moves">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>White</th>
-                <th>Black</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[...rows].map(([number, row]) => (
-                <tr key={number}>
-                  <td>{number}.</td>
-                  <td>{row.w ? notation(row.w) : "…"}</td>
-                  <td>{row.b ? notation(row.b) : null}</td>
+    <>
+      <Coach
+        key={gameId}
+        report={latest}
+        challenge={challenge}
+        toggle={toggle}
+        current={analysis.current}
+        canHint={!waiting && !position.outcome}
+        turnKey={gameId + ":" + moves.length}
+      />
+      <section className="history">
+        <h2>
+          <ListOrdered size={19} />
+          Move history<span>{moves.length}</span>
+        </h2>
+        {analysis.failed ? (
+          <button className="summary" onClick={retry}>
+            Analysis unavailable · Retry analysis
+          </button>
+        ) : latest ? (
+          <button className="summary" onClick={() => inspect(recent)}>
+            <Grade grade={latest.grade} />
+            <strong>
+              {latest.move.san} · {latest.grade}
+            </strong>
+            <span>
+              {!challenge && latest.alternative
+                ? "Instead " + latest.alternative.san
+                : "Details"}
+            </span>
+          </button>
+        ) : recent > 0 ? (
+          <div className="summary">Analyzing move…</div>
+        ) : null}
+        {!moves.length ? (
+          <div className="empty">
+            <svg
+              viewBox="0 0 120 84"
+              width="108"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden
+            >
+              <path
+                d="M15 61H38V19H76"
+                strokeDasharray="4 5"
+                strokeLinecap="round"
+              />
+              <circle cx="14" cy="61" r="4" fill="currentColor" />
+              <path d="M69 12l8 7-8 7" />
+              <path
+                d="M49 72h55m-50-6q0-7 7-9l6-15-9 4-6-6 12-16 1-8 8 5q25 2 25 45H54Z"
+                fill="var(--panel)"
+                strokeLinejoin="round"
+                transform="translate(1 5)"
+              />
+              <circle cx="70" cy="35" r="2" fill="currentColor" />
+            </svg>
+            <strong>No moves yet</strong>
+            <p>
+              {waiting
+                ? "Waiting for the first move."
+                : "Make a move to start the game."}
+            </p>
+          </div>
+        ) : (
+          <div className="moves" ref={ref}>
+            <table aria-label="Moves">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>White</th>
+                  <th>Black</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </section>
+              </thead>
+              <tbody>
+                {[...rows].map(([number, row]) => (
+                  <tr key={number}>
+                    <td>{number}.</td>
+                    <td>{row.w ? notation(row.w) : "…"}</td>
+                    <td>{row.b ? notation(row.b) : null}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </>
   );
 }
 
 export function Table() {
   const [store] = useState(createMatch);
+  const [challenge, toggle] = useState(false);
   const match = useStore(store);
   const { position, gameId, opponent, status } = match;
   const computerTurn = !!opponent && opponent.human !== position.turn;
@@ -242,7 +261,10 @@ export function Table() {
           </button>
         </div>
         <div className="board-area">
-          <EvalBar score={analysis.current?.score} flipped={flipped} />
+          <EvalBar
+            score={challenge ? undefined : analysis.current?.score}
+            flipped={flipped}
+          />
           <Board
             locked={computerTurn}
             key={match.gameId}
@@ -327,6 +349,9 @@ export function Table() {
                 (position.check ? " in check" : " to move")}
         </div>
         <History
+          challenge={challenge}
+          toggle={toggle}
+          gameId={gameId}
           position={position}
           waiting={computerTurn}
           analysis={analysis}
@@ -368,7 +393,12 @@ export function Table() {
         </div>
       </aside>
       {report && (
-        <Review report={report} flipped={flipped} close={() => inspect(null)} />
+        <Review
+          challenge={challenge}
+          report={report}
+          flipped={flipped}
+          close={() => inspect(null)}
+        />
       )}
       {panel && (
         <GameDialog panel={panel} close={() => show(null)} match={match} />

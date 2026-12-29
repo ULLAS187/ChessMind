@@ -6,6 +6,8 @@ ChessMind aims to challenge players at their current level, explain mistakes usi
 
 **Adaptive opponent.** Choose **Play computer**, select **Adaptive**, pick a starting level and start a game. Select the target below Stockfish to inspect recent move quality, confidence, adjustments and reply settings. The [controller](docs/algorithms/adaptive-difficulty.md) uses your live moves in this game. A new game or import resets the estimate.
 
+**Move coach.** Choose Beginner or Intermediate for feedback after each analyzed player move. Use **Hint** for a clue or **Challenge** to hide answers until requested. Coaching works locally. To let Gemini or Ollama select a teaching approach and practice tip, [configure the API](docs/development/setup.md#optional-ai-coach) and enable **Share move facts with AI**. See [how feedback stays grounded](docs/algorithms/coaching.md).
+
 **Live move analysis.** Play a move or import a game. Select a graded move in history to inspect the score change, centipawn loss, estimated win chance change and verified tactics. When a stronger alternative is available, toggle its arrow on the pre-move diagram. Positive evaluation scores favor White. See [move classification](docs/algorithms/move-classification.md) for assumptions and limitations.
 
 Select **Play computer**, choose White, Black or Random, select a level and move time, then start. The single-threaded Stockfish 19 Lite worker runs on your device. [Fixed and adaptive play](docs/algorithms/opponent-selection.md) use uncalibrated levels. Fixed remains the default. Run `pnpm simulate` for a reproducible comparison using synthetic moves.
@@ -23,7 +25,7 @@ pnpm dev
 
 Open [ChessMind](http://127.0.0.1:3000). For keyboard play, tab into the board, navigate with arrow keys, select both squares using Enter or Space and press Escape to cancel selection. See the [manual checks](docs/development/testing.md#local-play).
 
-The API is optional for play. For [system status](http://127.0.0.1:3000/status), run `uv sync --project apps/api --locked` and `pnpm api` in a second terminal. The [API explorer](http://127.0.0.1:8000/docs) describes health and inference.
+The API is optional for play. For [system status](http://127.0.0.1:3000/status), run `uv sync --project apps/api --locked` and `pnpm api` in a second terminal. The [API explorer](http://127.0.0.1:8000/docs) describes health, inference and coaching.
 
 **Experimental ML assistance.** Run both services. Choose **Play computer**, **Adaptive**, then **ML assistance**. Optionally enter your long-term Lichess rating. After ten full moves, the browser sends ten opening statistics to the configured API. Your rating and game history stay local. Select the difficulty target to inspect the estimate, uncertainty and timing. If estimation fails, adaptive play continues. See the [comparison](benchmarks/README.md#assisted-adaptation).
 

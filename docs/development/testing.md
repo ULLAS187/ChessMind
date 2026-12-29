@@ -71,3 +71,12 @@ Follow the [reproduction commands](../../ml/README.md#reproduce-the-public-run).
 4. Stop the API. Repeat with a new assisted game. Confirm the unavailable message and a legal computer reply after move eleven. Without assistance there should be no inference request.
 
 The browser tests script the opening replies and run real Stockfish feature extraction. They check training parity and continued play after a blocked request. Unit tests cover resets, termination, malformed outputs and timeout. Run [the paired simulation](../../benchmarks/README.md#assisted-adaptation) for latency and controller measurements.
+
+## Coaching
+
+- Run `pnpm dev` and play 1. f3 e5 2. g4 locally. Check that the coach identifies the threat of Qh4#. Change the explanation level and compare the practice tips.
+- Enable Challenge. Confirm the summary conceals the alternative and the review diagram requires explicit reveal. Request a hint. The suggested piece starts on d8 after analysis. Reveal the feedback, play Qh4# and confirm the new feedback starts hidden.
+- With sharing disabled, verify the browser sends no coaching requests. Enable sharing with the API stopped. Verify local feedback remains visible and legal moves still work.
+- For a provider smoke test, follow [setup](setup.md#optional-ai-coach). Enable sharing on a game you agree to share. Check the provider label and inspect the request for the three move roles and absence of credentials. A timeout or invalid plan leaves the Local label.
+
+The API tests mock provider HTTP responses and cover altered references, extra claims, timeout, cache expiry and usage limits. Browser tests use real Stockfish, a local-only API and intercepted model responses. They exercise challenge mode, opt-in sharing, slow and failed requests, the production proxy and narrow screens without contacting cloud services.

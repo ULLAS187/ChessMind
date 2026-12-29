@@ -10,6 +10,7 @@ export default defineConfig({
       command:
         "uv run --directory ../api uvicorn app.main:app --host 127.0.0.1 --port 8100",
       url: api + "/health",
+      env: { CHESSMIND_COACH: "local" },
     },
     {
       command: "pnpm start -p 3100",

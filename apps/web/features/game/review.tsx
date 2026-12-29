@@ -142,14 +142,17 @@ function Diagram({ report, flipped }: { report: Analysis; flipped: boolean }) {
 }
 
 export function Review({
+  challenge,
   report,
   flipped,
   close,
 }: {
   report: Analysis;
   flipped: boolean;
+  challenge: boolean;
   close: () => void;
 }) {
+  const [revealed, reveal] = useState(!challenge);
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current!;
@@ -205,7 +208,10 @@ export function Review({
         Depth {before.depth} / {after.depth ?? "terminal"} · Estimated change in
         percentage points
       </p>
-      {alternative && (
+      {alternative && !revealed && (
+        <button onClick={() => reveal(true)}>Reveal alternative</button>
+      )}
+      {alternative && revealed && (
         <>
           <h3>
             Instead of {move.san}, {alternative.san}

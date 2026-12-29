@@ -198,7 +198,6 @@ dialog {
   box-shadow: 0 3px 12px #1a432008;
 }
 .play aside {
-  height: max(510px, var(--size));
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -498,39 +497,6 @@ dialog p[role="alert"] {
     height: 29px;
   }
 }
-@media (min-width: 896px) {
-  .history {
-    container-type: size;
-  }
-  .empty {
-    min-height: 0;
-  }
-  @container (height < 206px) {
-    .empty svg {
-      display: none;
-    }
-    .empty {
-      padding-bottom: 10px;
-    }
-  }
-  @container (height < 146px) {
-    .empty p {
-      display: none;
-    }
-    .history h2 {
-      padding: 8px 20px;
-    }
-    .moves :is(td, th) {
-      padding-block: 2px;
-    }
-  }
-  @container (height < 94px) {
-    .empty,
-    .moves thead {
-      display: none;
-    }
-  }
-}
 @media (min-width: 896px) and (max-height: 820px) {
   .game-title,
   .actions {
@@ -715,9 +681,7 @@ dialog p[role="alert"] {
   .play {
     padding-left: 28px;
   }
-  .play aside {
-    min-height: 556px;
-  }
+
   .history .moves {
     min-height: 0;
   }
@@ -788,4 +752,59 @@ dialog p[role="alert"] {
 }
 .difficulty-log small {
   color: var(--subtle);
+}
+
+.coach {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+.coach-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.coach select,
+.play .coach button {
+  background: var(--tint);
+  color: var(--brand);
+  border-radius: 6px;
+  border: 0;
+  padding: 3px 6px;
+  font-size: 13px;
+}
+.coach label {
+  cursor: pointer;
+}
+.coach p {
+  line-height: 1.45;
+}
+.coach p strong {
+  color: var(--brand);
+}
+@media (min-width: 896px) {
+  .play {
+    align-items: start;
+  }
+  .play aside {
+    height: auto;
+    min-height: max(556px, var(--size));
+  }
+  .history {
+    min-height: 180px;
+  }
+  .empty svg {
+    height: 48px;
+    margin: 0;
+  }
+  .empty {
+    padding-bottom: 10px;
+  }
+  .history .moves {
+    max-height: 180px;
+  }
 }

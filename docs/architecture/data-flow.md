@@ -131,3 +131,10 @@ Validate every move at the core boundary. Tie asynchronous results to game and p
 3. The browser posts aggregate features to the same-origin proxy. The proxy calls FastAPI. Only the browser sees the optional long-term rating.
 4. The browser validates the version and numeric ranges. Later human move reports can use the estimate. Earlier decisions remain unchanged.
 5. A five-second deadline covers extraction and transport. Failure leaves the heuristic active. Game replacement, completion and unmount cancel pending work. Game identity and abort checks discard late results.
+
+## Move feedback
+
+1. The history panel selects the latest human report. The coach renders verified local feedback immediately unless challenge mode hides it.
+2. With sharing enabled and feedback visible, the browser sends the report facts and level through the same-origin coaching proxy.
+3. FastAPI checks the schema and cache. Within budget it requests a structured plan from the configured provider. Invalid plans use deterministic defaults.
+4. The browser checks role-specific move references and the allowed style and tip before rendering. It never displays raw provider text. Turning off sharing, changing level, hiding feedback, replacing a report or starting a game cancels the pending browser request. An upstream request already sent may finish within its deadline.
