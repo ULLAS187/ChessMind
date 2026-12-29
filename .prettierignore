@@ -7,3 +7,5 @@ sys_architecture.md
 **/test-results
 **/playwright-report
 apps/web/public/stockfish/
+ml/data/
+ml/runs/

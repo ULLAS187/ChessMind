@@ -5,6 +5,7 @@ Run commands from the repository root. Use Node 22.22.1 (.node-version) and Pyth
 ```sh
 pnpm install --frozen-lockfile
 uv sync --project apps/api --locked
+uv sync --project ml --locked
 ```
 
 Run `pnpm dev` for local play at /. Run `pnpm api` separately to check both services at /status. Each watches its own sources. Stop each with Ctrl+C. The API listens on 127.0.0.1 port 8000 and Next.js on 127.0.0.1 port 3000. For a production-mode check, stop the web dev server, run `pnpm build`, then `pnpm --filter @chessmind/web start`.
@@ -26,3 +27,9 @@ Phase 1 uses [chess.js 1.4.0](https://github.com/jhlywa/chess.js) (BSD-2-Clause)
 The web package pins [Stockfish.js 19.0.2](https://github.com/nmrugg/stockfish.js/tree/v19.0.2) by Nathan Rugg and contributors, based on [Stockfish](https://github.com/official-stockfish/Stockfish). Its npm archive contains multiple builds. The web predev and prebuild scripts copy only the Lite single-threaded loader, matching WASM and GPL-3.0 license into the ignored public/stockfish directory. Use the package scripts so assets exist before Next.js starts. No CDN, separate engine process or cross-origin isolation is needed.
 
 The engine runs as a classic Web Worker using [UCI commands](https://official-stockfish.github.io/docs/stockfish-wiki/UCI-&-Commands.html). Use a browser with Workers and WebAssembly enabled. If startup fails, check the JS and WASM requests under /stockfish/, rebuild assets with `pnpm --filter @chessmind/web prebuild`, then retry. The [license](http://127.0.0.1:3000/stockfish/Copying.txt) is available locally. Before redistribution, review GPL obligations and corresponding source provision for the exact build. No release or distribution has been prepared.
+
+## Research environment
+
+Play only requires the web dependencies. Full verification also uses the separate locked Python 3.14.4 environment under `ml/`. The [training guide](../../ml/README.md) covers PGN sources, permissions and optional downloads. Tests require no dataset download.
+
+The pinned [chess 2.1.0](https://pypi.org/project/chess/2.1.0/) distribution provides python-chess under GPL-3.0-or-later. [NumPy 2.4.2](https://pypi.org/project/numpy/2.4.2/) uses BSD terms with additional bundled licenses. [scikit-learn 1.8.0](https://pypi.org/project/scikit-learn/1.8.0/) uses BSD-3-Clause. Python's [compression.zstd](https://docs.python.org/3.14/library/compression.zstd.html) reads compressed inputs. Keep these research dependencies out of the API environment. Review all licensing obligations before redistribution.

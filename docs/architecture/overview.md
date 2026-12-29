@@ -12,7 +12,7 @@ The root route hosts a client game. Diagnostics live at /status and open separat
 
 Game history starts with the supplied FEN or standard position. Repetition keys include piece placement, turn, castling rights and legal en passant availability. Three occurrences or 100 half-moves without a pawn move or capture permit a draw claim, including by declaring a qualifying legal move. Five occurrences or 150 half-moves trigger an automatic draw. Checkmate takes precedence. Stalemate and insufficient material use chess.js detection.
 
-PGN import accepts one main line up to 100,000 characters. Replay checks legal moves and terminal results before replacing the current game. FEN validation checks syntax, kings, castling and en passant consistency without proving historical reachability. FEN cannot restore earlier repetitions. Exported PGN preserves the score. Imported non-board finishes show a generic result because the termination reason may be unknown. Variations and annotation fidelity are outside this phase.
+PGN import accepts one main line up to 100,000 characters. Replay checks legal moves and terminal results before replacing the current game. FEN validation checks syntax, kings, castling and en passant consistency without proving historical reachability. En passant requires an empty origin square and a zero halfmove clock. Both counters must be safe integers. FEN cannot restore earlier repetitions. Exported PGN preserves the score. Imported non-board finishes show a generic result because the termination reason may be unknown. Variations and annotation fidelity are outside this phase.
 
 ## Phase 2 engine integration
 
@@ -26,9 +26,9 @@ A new game, successful import, retry or local fallback changes the game identifi
 
 ## Phase 3 move analysis
 
-The TypeScript workspace `@chessmind/evaluation` consumes the engine interface and chess-core position snapshots. It converts engine scores to White's perspective, estimates mover-relative losses and classifies each move. Chess core records both FEN endpoints and verifies principal moves and tactical motifs. The UCI adapter skips score bounds so incomplete iterations cannot replace a previous exact score.
+The TypeScript workspace `@chessmind/evaluation` consumes the engine interface and chess-core position snapshots. It converts engine scores to White's perspective, estimates mover-relative losses and classifies each move. Chess core records both FEN endpoints and verifies principal moves and tactical motifs. The UCI adapter ignores diagnostic strings, score bounds and malformed numeric fields to preserve the last exact variation.
 
-The browser creates a separate Stockfish worker for analysis on the first move or a nonstandard starting position. A single queue processes one search at a time, gives recent moves priority and reuses adjacent scores by ply within the same game. An imported main line fills in from the end. New moves can arrive while a search is running. Each score stays attached to its own ply. Replacing a game, retrying or leaving the page cancels the old connection. An ended game releases the analysis worker after completing pending reports.
+The browser creates a separate Stockfish worker for analysis on the first move or a nonterminal custom starting position. Chess core resolves a terminal FEN without worker startup. A single queue processes one search at a time, gives recent moves priority and reuses adjacent scores by ply within the same game. Each new ply enters a stack once. An imported main line fills in from the end. New moves can arrive while a search is running. Each score stays attached to its own ply. Replacing a game, retrying or leaving the page cancels the old connection. An ended game releases the analysis worker after completing pending reports.
 
 Analysis failures leave the game and playing worker operational. Retry starts a new analysis pass. Move reports and scores exist only in browser memory. The summary follows the latest human move in computer play and the latest move in local play. Both sides remain inspectable in history. The optional alternative diagram uses the board before that move and cannot alter play. See [scoring and confidence](../algorithms/move-classification.md).
 
@@ -37,6 +37,12 @@ Analysis failures leave the game and playing worker operational. Retry starts a 
 The standalone TypeScript package `@chessmind/adaptive-engine` takes move evidence and legal candidates as data. It owns the [rolling estimate](../algorithms/adaptive-difficulty.md), target limits, search settings and [seeded selection](../algorithms/opponent-selection.md). It has no runtime dependencies.
 
 The web match store holds one optional session. Its bridge joins analysis reports to live human plies and filters engine candidates using chess core. The computer controller snapshots the target before each search. Reports arriving mid-search affect future replies only. The difficulty panel reads the session's adjustment and decision history. Fixed and local games keep no adaptive session.
+
+## Offline rating research
+
+The isolated Python project in `ml/` owns PGN sampling, feature extraction, training and evaluation. It runs the existing pinned single-threaded Stockfish loader as a local UCI process through Node. No browser, API process, database or network connection participates in training. A depth limit and fresh engine state make the reference experiment repeatable. The online move grader keeps its own time budget and mate handling.
+
+The [model card](../../ml/MODEL_CARD.md) describes the numeric artifact and its limits. Only the research tooling writes artifacts. Research dependencies stay separate from the API environment.
 
 ## System boundaries
 
@@ -65,3 +71,9 @@ Reviewed public documentation and selected implementation files. No source, layo
 - [Chesskit at 9622d50](https://github.com/GuillaumeSD/Chesskit/tree/9622d50) checks WASM support and shuts down late engines in src/hooks/useEngine.ts. Plan for cancellation inside a reusable adapter. Review used the README, repository tree and hook after stopping a large checkout.
 
 These observations guide independent implementation. Check provenance and licenses before redistributing any third-party material.
+
+## Report publication and history rendering
+
+Each analysis connection owns an append-only log keyed by ply. Each published snapshot captures the insertion count. Its lookup hides later reports even when the worker scores plies out of order. A retry or new game creates a fresh log. Snapshot creation takes constant work. Rendering the full move list and sending the engine the position history still scale with game length.
+
+The adaptive dialog builds its history only while open. It reuses the sorted events until the adjustment or reply list changes.

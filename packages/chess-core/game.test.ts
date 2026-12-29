@@ -155,3 +155,22 @@ it("detects draw concessions including repetition without changing the game", ()
     }),
   ).toBe(false);
 });
+
+it("flags adaptive alternatives that let the opponent declare a draw", () => {
+  const game = line(new Game(), "g1f3 g8f6 f3g1 f6g8 g1f3 g8f6");
+  expect(permitsDraw(game.snapshot(), { from: "f3", to: "g1" })).toBe(true);
+  line(game, "f3g1");
+  expect(game.snapshot().claim).toBe("Threefold repetition with Ng8");
+  const rook = new Game("7k/8/8/8/8/8/8/KR6 w - - 98 50");
+  expect(permitsDraw(rook.snapshot(), { from: "b1", to: "b2" })).toBe(true);
+  line(rook, "b1b2");
+  expect(rook.snapshot().claim).toMatch(/50-move rule with/);
+});
+
+it.each([
+  "7k/3n4/8/3pP3/8/8/8/K7 w - d6 0 2",
+  "7k/8/8/3pP3/8/8/8/K7 w - d6 1 2",
+  "7k/8/8/8/8/8/8/KR6 w - - 0 9007199254740992",
+])("rejects inconsistent FEN metadata %s", (fen) => {
+  expect(() => new Game(fen)).toThrow();
+});

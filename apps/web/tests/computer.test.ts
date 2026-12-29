@@ -39,3 +39,28 @@ it("requires a legal reply", async () => {
   expect(store.getState().status).toEqual("error");
   expect(store.getState().position.history).toEqual([]);
 });
+
+it("resignation during startup terminates the worker and ignores late failure", async () => {
+  const store = createMatch();
+  store
+    .getState()
+    .replace(new Game(), { human: "w", level: "Club", moveTimeMs: 200 });
+  let reject!: (err: Error) => void;
+  const engine: Engine = {
+    initialize: () =>
+      new Promise<void>((_, fail) => {
+        reject = fail;
+      }),
+    search: vi.fn(),
+    cancel: vi.fn(),
+  };
+  const stop = connectComputer(store, engine);
+  store.getState().finish("resign");
+  expect(engine.cancel).toHaveBeenCalledOnce();
+  reject(Error("late failure"));
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(store.getState().status).toBe("ready");
+  stop?.();
+  expect(engine.cancel).toHaveBeenCalledOnce();
+});

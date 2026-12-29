@@ -9,7 +9,7 @@ import {
   type Evidence,
   type Selection,
 } from "@chessmind/adaptive-engine";
-import { permitsDraw, type Position } from "@chessmind/chess-core";
+import { permitsDraw, toUci, type Position } from "@chessmind/chess-core";
 import type { SearchResult } from "@chessmind/engine";
 import type { AnalysisState } from "./analysis";
 import type { Opponent } from "./store";
@@ -148,9 +148,7 @@ export function selectReply(
   result: SearchResult,
   moveTimeMs: number,
 ): Decision {
-  const legal = new Map(
-    position.legal.map((m) => [m.from + m.to + (m.promotion ?? ""), m]),
-  );
+  const legal = new Map(position.legal.map((m) => [toUci(m), m]));
   const lines: Candidate[] = [];
   for (const pv of result.variations) {
     const move = pv.moves[0];

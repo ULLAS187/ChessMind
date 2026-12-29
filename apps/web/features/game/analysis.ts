@@ -1,17 +1,13 @@
 import { DEFAULT_POSITION } from "@chessmind/chess-core";
-import {
-  analyze,
-  evaluate,
-  type Analysis,
-  type Evaluation,
-} from "@chessmind/evaluation";
+import { analyze, evaluate, type Evaluation } from "@chessmind/evaluation";
+import { createReportLog, type Reports } from "./reports";
 import { applyReports } from "./adaptive";
 import { createStockfish } from "./worker";
 import type { Engine } from "@chessmind/engine";
 import type { createMatch } from "./store";
 
 export type AnalysisState = {
-  reports: ReadonlyMap<number, Analysis>;
+  reports: Reports;
   current?: Evaluation;
   failed: boolean;
 };
@@ -28,7 +24,9 @@ export function connectAnalysis(
   const { gameId, analysisId } = store.getState();
   let active = true;
   let running = false;
-  const reports = new Map<number, Analysis>();
+  const reports = createReportLog();
+  const pending: number[] = [];
+  let queuedThrough = 0;
   const scores = new Map<number, Evaluation>();
   function disconnect() {
     if (!active) return;
@@ -40,7 +38,7 @@ export function connectAnalysis(
     if (!active) return;
     const count = store.getState().position.history.length;
     const analysis = {
-      reports: new Map(reports),
+      reports: reports.snapshot(),
       current: scores.get(count),
       failed,
     };
@@ -55,12 +53,13 @@ export function connectAnalysis(
     if (!start.history.length && start.fen === DEFAULT_POSITION) return;
     running = true;
     try {
-      await engine.initialize();
+      if (start.history.length || !start.boardOutcome)
+        await engine.initialize();
       while (active) {
         const position = store.getState().position;
         const { history } = position;
-        let ply = history.length;
-        while (ply > 0 && reports.has(ply)) ply--;
+        while (queuedThrough < history.length) pending.push(++queuedThrough);
+        const ply = pending.pop() ?? 0;
         const move = history[ply - 1];
         if (!move && scores.has(history.length)) {
           if (position.outcome) disconnect();
@@ -74,7 +73,7 @@ export function connectAnalysis(
           scores.set(point, evaluation);
         }
         if (move)
-          reports.set(
+          reports.append(
             ply,
             analyze(move, scores.get(ply - 1)!, scores.get(ply)!),
           );

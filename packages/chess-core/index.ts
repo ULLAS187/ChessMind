@@ -33,7 +33,12 @@ function position(input: string) {
   const king = board.findPiece({ type: "k", color: inactive })[0];
   if (!king || board.isAttacked(king, board.turn()))
     throw Error("The side that just moved cannot be in check.");
-  const [, , rights, ep] = fen.split(" ");
+  const [, , rights, ep, halfmove, fullmove] = fen.split(" ");
+  if (
+    !Number.isSafeInteger(Number(halfmove)) ||
+    !Number.isSafeInteger(Number(fullmove))
+  )
+    throw Error("Invalid FEN move counters.");
   for (const color of ["w", "b"] as const) {
     const rank = color === "w" ? "1" : "8";
     for (const flank of ["k", "q"]) {
@@ -57,6 +62,8 @@ function position(input: string) {
     if (
       pawn?.type !== "p" ||
       pawn.color !== inactive ||
+      Number(halfmove) !== 0 ||
+      board.get((ep[0] + (inactive === "w" ? "2" : "7")) as Square) ||
       board.get(ep as Square)
     )
       throw Error("Invalid en passant square.");
@@ -67,6 +74,24 @@ function position(input: string) {
 // Ignore move counters. chess.js omits en passant targets without a legal capture.
 function repetitionKey(fen: string) {
   return fen.split(" ").slice(0, 4).join(" ");
+}
+
+function declaredClaim(
+  legal: Move[],
+  repetitions: ReadonlyMap<string, number>,
+) {
+  // A player can declare a qualifying move before making it.
+  for (const move of legal) {
+    if ((repetitions.get(repetitionKey(move.after)) ?? 0) >= 2)
+      return "Threefold repetition with " + move.san;
+    if (Number(move.after.split(" ")[4]) >= 100)
+      return "50-move rule with " + move.san;
+  }
+  return null;
+}
+
+export function toUci(move: Play) {
+  return move.from + move.to + (move.promotion ?? "");
 }
 
 function record(move: Move) {
@@ -146,14 +171,7 @@ export class Game {
   private claim(legal: Move[]) {
     if (this.count >= 3) return "Threefold repetition";
     if (this.board.isDrawByFiftyMoves()) return "50-move rule";
-    // A player can declare a qualifying move before making it.
-    for (const move of legal) {
-      if ((this.repetitions.get(repetitionKey(move.after)) ?? 0) >= 2)
-        return "Threefold repetition with " + move.san;
-      if (Number(move.after.split(" ")[4]) >= 100)
-        return "50-move rule with " + move.san;
-    }
-    return null;
+    return declaredClaim(legal, this.repetitions);
   }
 
   snapshot() {
@@ -252,11 +270,16 @@ export function permitsDraw(position: Position, move: Play) {
   const played = board.move(move);
   if (board.isCheckmate()) return false;
   if (board.isDraw()) return true;
-  const key = repetitionKey(played.after);
-  let occurrences = Number(repetitionKey(position.startingFen) === key);
+  const repetitions = new Map([[repetitionKey(position.startingFen), 1]]);
+  let repeated = false;
   for (const previous of position.history) {
-    if (repetitionKey(previous.after) === key && ++occurrences >= 2)
-      return true;
+    const key = repetitionKey(previous.after);
+    const count = (repetitions.get(key) ?? 0) + 1;
+    repetitions.set(key, count);
+    if (count >= 2) repeated = true;
   }
-  return false;
+  if ((repetitions.get(repetitionKey(played.after)) ?? 0) >= 2) return true;
+  // A reply changes the side to move, so it cannot repeat played.after.
+  if (!repeated && Number(played.after.split(" ")[4]) < 99) return false;
+  return declaredClaim(board.moves({ verbose: true }), repetitions) !== null;
 }

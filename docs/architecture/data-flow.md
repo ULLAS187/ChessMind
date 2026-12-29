@@ -93,6 +93,15 @@ flowchart LR
 
 After 850 ms or an analysis failure the playing worker uses the last available target. Imported moves receive analysis but never enter the estimate. Replacement clears the session and cancels outstanding work. Retry preserves the session and can fill missing reports without counting earlier moves twice.
 
+## Offline rating experiment
+
+1. Read local PGN or PGN.zst records. Check eligibility and isolate both player identities and exact opening prefixes.
+2. Send only the opening and target color to Stockfish feature extraction. Store the rating separately from the ordered feature vector.
+3. Fit the scaler, baselines and regressors on training rows. Use validation MAE to select a candidate and separate calibration rows for uncertainty.
+4. Evaluate on untouched test rows. Save local numeric JSON and an aggregate report with the same model version. No data flows back into play.
+
+See the [training protocol](../algorithms/player-rating.md) and [observed results](../../benchmarks/opening-rating.md).
+
 ## Future game loop
 
 ```mermaid

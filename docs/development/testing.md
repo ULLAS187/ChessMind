@@ -1,6 +1,6 @@
 # Verification
 
-Install both locked environments per [setup](setup.md). Run these commands in order from the root.
+Install the locked web, API and research environments per [setup](setup.md). Run these commands in order from the root.
 
 ```sh
 pnpm format:check
@@ -51,8 +51,14 @@ Run `pnpm --filter @chessmind/evaluation test` for known positions, score normal
 
 ## Adaptive opponent
 
-Run `pnpm --filter @chessmind/adaptive-engine test` for estimator, stability and selection tests. Root tests include draw prevention, report ordering, delayed analysis, failure recovery and fixed versus adaptive requests. Run `pnpm simulate` for the [seeded comparison](../../benchmarks/README.md#phase-4-controller-comparison).
+Run `pnpm --filter @chessmind/adaptive-engine test` for estimator, stability and selection tests. Root tests include draw prevention, report ordering, delayed analysis, failure recovery and fixed versus adaptive requests. Run `pnpm simulate` for the [seeded comparison](../../benchmarks/README.md#controller-comparison).
 
 1. Select Play computer, White, Adaptive and Club. Start at 10.00 / 20. Play e4 and wait for the reply. Select the adaptive target. Check the two history entries, move quality, confidence and depth. Exact moves and estimates can vary.
 2. Import PGN `1. f3 e5 *` in adaptive mode. Confirm the target resets and imported moves receive no difficulty entries. Play g2 to g4. Expect Qh4#, a lower target and a forced mate explanation.
 3. Start another game in Fixed mode. Confirm the level and move time replace the adaptive control. Start as Black to check that Stockfish moves first.
+
+## Offline training
+
+Root checks also run Ruff, strict mypy and pytest in the research environment. Run `uv run --directory ml --locked pytest` for isolated verification. Tests exercise PGN rejection, compressed input, fixed feature order, real Stockfish, identity and prefix separation, held-out label isolation, interval ranks and JSON reconstruction. Numerical fixtures only test implementation invariants.
+
+Follow the [reproduction commands](../../ml/README.md#reproduce-the-public-run). Check that 326 rows survive and the four splits contain 195, 49, 33 and 49 games. Confirm that both JSON files share a version. Compare held-out scores to the [experiment report](../../benchmarks/opening-rating.md). Repeating the run requires fresh output names.

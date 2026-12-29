@@ -2,7 +2,7 @@ import { fixedSettings, settings } from "@chessmind/adaptive-engine";
 import { selectReply } from "./adaptive";
 import { createStockfish } from "./worker";
 import type { Engine } from "@chessmind/engine";
-import type { Position } from "@chessmind/chess-core";
+import { toUci, type Position } from "@chessmind/chess-core";
 import type { createMatch } from "./store";
 
 const analysisWaitMs = 850;
@@ -42,13 +42,13 @@ export function connectComputer(
   }
 
   async function respond(position: Position) {
-    if (!current() || !ready) return;
+    if (!current()) return;
     if (position.outcome) {
-      ready = false;
-      engine.cancel();
+      disconnect();
       store.setState({ status: "ready" });
       return;
     }
+    if (!ready) return;
     if (position.turn === human) {
       store.setState({ status: "ready" });
       return;
@@ -73,11 +73,8 @@ export function connectComputer(
       const decision = session
         ? selectReply(session, position, result, moveTimeMs)
         : undefined;
-      const move = position.legal.find(
-        (m) =>
-          m.from + m.to + (m.promotion ?? "") ===
-          (decision?.move ?? result.bestMove),
-      );
+      const uci = decision?.move ?? result.bestMove;
+      const move = position.legal.find((candidate) => toUci(candidate) === uci);
       if (!move) throw Error("Illegal engine reply");
       store.getState().play(move, decision);
     } catch {
@@ -93,6 +90,7 @@ export function connectComputer(
     if (state.position !== previous.position) void respond(state.position);
   });
   function disconnect() {
+    if (!active) return;
     active = false;
     release?.();
     unsubscribe();

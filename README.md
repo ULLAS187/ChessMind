@@ -4,7 +4,7 @@
 
 ChessMind aims to challenge players at their current level, explain mistakes using verified analysis and track improvement across games. Victories should come from good play. The opponent must never throw a game.
 
-**Phase 4 adds an adaptive opponent.** Choose **Play computer**, select **Adaptive**, pick a starting level and start a game. Select the target below Stockfish to inspect recent move quality, confidence, adjustments and reply settings. The [controller](docs/algorithms/adaptive-difficulty.md) uses your live moves in this game. A new game or import resets the estimate.
+**Adaptive opponent.** Choose **Play computer**, select **Adaptive**, pick a starting level and start a game. Select the target below Stockfish to inspect recent move quality, confidence, adjustments and reply settings. The [controller](docs/algorithms/adaptive-difficulty.md) uses your live moves in this game. A new game or import resets the estimate.
 
 **Live move analysis.** Play a move or import a game. Select a graded move in history to inspect the score change, centipawn loss, estimated win chance change and verified tactics. When a stronger alternative is available, toggle its arrow on the pre-move diagram. Positive evaluation scores favor White. See [move classification](docs/algorithms/move-classification.md) for assumptions and limitations.
 
@@ -25,10 +25,14 @@ Open [ChessMind](http://127.0.0.1:3000). For keyboard play, tab into the board, 
 
 The API is optional for play. For [system status](http://127.0.0.1:3000/status), run `uv sync --project apps/api --locked` and `pnpm api` in a second terminal. The [API explorer](http://127.0.0.1:8000/docs) describes the health endpoint.
 
+## Offline rating research
+
+The [training guide](ml/README.md) explains how to prepare rated PGNs and compare rating estimates using Stockfish opening analysis. The [experiment report](benchmarks/opening-rating.md) covers held-out errors and uncertainty. Gameplay runs independently of the trained model.
+
 ## Explore the project
 
 - [Architecture and reference review](docs/architecture/overview.md) · [Data flow](docs/architecture/data-flow.md) · [API contract](docs/api/overview.md)
-- [Vision and engineering rules](AGENTS.md) · [Phase checklists](ROADMAP.md) · [Change history](CHANGELOG.md)
+- [Vision and engineering rules](AGENTS.md) · [Roadmap](ROADMAP.md) · [Change history](CHANGELOG.md)
 - [Testing](docs/development/testing.md) · [Contributing](CONTRIBUTING.md) · [Research](ml/README.md) · [Benchmarks](benchmarks/README.md)
 
 A project license has yet to be selected. Review dependencies and distribution obligations before release.

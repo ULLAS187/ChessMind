@@ -19,6 +19,7 @@ test("adaptive history shows live analysis and search settings on mobile", async
   await expect(page.locator(".history h2 span")).toHaveText("2", {
     timeout: 15000,
   });
+  await expect(page.locator(".difficulty-log li")).toHaveCount(0);
   await page.locator(".difficulty").click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.locator("li")).toHaveCount(2, { timeout: 12000 });
@@ -28,6 +29,11 @@ test("adaptive history shows live analysis and search settings on mobile", async
     320,
   );
   await page.keyboard.press("Escape");
+  await expect(page.locator(".difficulty-log li")).toHaveCount(0);
+  await page.locator(".difficulty").click();
+  await expect(dialog.locator("li")).toHaveCount(2);
+  await expect(dialog.locator("li").last()).toContainText("1. e4");
+  await button(page, "Close").click();
   await button(page, "New game").click();
   await button(page, "Fixed").click();
   await button(page, "Start new game").click();

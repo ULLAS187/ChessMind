@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Activity, ChevronRight, X } from "lucide-react";
 import { scale } from "@chessmind/adaptive-engine";
 import type { Position } from "@chessmind/chess-core";
@@ -17,12 +17,19 @@ export function Difficulty({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const { state, changes, replies } = session;
-  const events = [...changes, ...replies].sort((a, b) => b.ply - a.ply);
+  const [open, setOpen] = useState(false);
+  const events = useMemo(
+    () => (open ? [...changes, ...replies].sort((a, b) => b.ply - a.ply) : []),
+    [open, changes, replies],
+  );
   return (
     <>
       <button
         className="difficulty"
-        onClick={() => ref.current?.showModal()}
+        onClick={() => {
+          ref.current?.showModal();
+          setOpen(true);
+        }}
         aria-haspopup="dialog"
       >
         <Activity size={15} aria-hidden /> Adaptive · {state.target.toFixed(2)}{" "}
@@ -31,6 +38,7 @@ export function Difficulty({
       </button>
       <dialog
         ref={ref}
+        onClose={() => setOpen(false)}
         className="difficulty-log"
         aria-labelledby="difficulty-title"
       >

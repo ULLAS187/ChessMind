@@ -120,3 +120,18 @@ it("retains the last exact score when the search only gives a bound", async () =
   emit("bestmove b1b2");
   expect((await pending).variations[0]?.score.value).toBe(400);
 });
+
+it("ignores diagnostic text and malformed numeric tokens", async () => {
+  const { engine, emit } = await ready();
+  const pending = engine.search(request);
+  emit("info depth 5 score cp 20 pv b1b2");
+  emit("info string depth 7 score mate 1 pv b1b5");
+  emit("info depth 8 score cp 12oops pv b1b5");
+  emit("info depth 9 score cp 99999999999999999999 pv b1b5");
+  emit("info depth 10 multipv 1bad score cp 70 pv b1b5");
+  emit("bestmove b1b2");
+  expect((await pending).variations[0]?.score).toEqual({
+    unit: "cp",
+    value: 20,
+  });
+});

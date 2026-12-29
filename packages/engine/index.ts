@@ -59,15 +59,24 @@ function commands({
 
 function variation(line: string): Variation | undefined {
   // Bounds from an unfinished search are not exact scores.
-  if (/\b(?:lowerbound|upperbound)\b/.test(line)) return;
-  const depth = line.match(/\bdepth (\d+)/)?.[1];
-  const rank = Number(line.match(/\bmultipv (\d+)/)?.[1] ?? 1);
-  const score = line.match(/\bscore (cp|mate) (-?\d+)/);
+  if (/^info\s+string\b|\b(?:lowerbound|upperbound)\b/.test(line)) return;
+  const depth = Number(line.match(/\bdepth (\d+)(?=\s|$)/)?.[1]);
+  const rank = /\bmultipv\b/.test(line)
+    ? Number(line.match(/\bmultipv (\d+)(?=\s|$)/)?.[1])
+    : 1;
+  const score = line.match(/\bscore (cp|mate) (-?\d+)(?=\s|$)/);
   const moves = line.split(" pv ")[1]?.trim().split(/\s+/);
-  if (!depth || !score || !moves?.every((m) => uciMove.test(m))) return;
+  if (
+    !Number.isSafeInteger(depth) ||
+    depth < 1 ||
+    !score ||
+    !Number.isSafeInteger(Number(score[2])) ||
+    !moves?.every((m) => uciMove.test(m))
+  )
+    return;
   return {
     rank,
-    depth: Number(depth),
+    depth,
     score: { unit: score[1] === "cp" ? "cp" : "mate", value: Number(score[2]) },
     moves,
   };
@@ -124,7 +133,7 @@ export class UciEngine implements Engine {
           const pv = variation(line);
           if (pv && pv.rank >= 1 && pv.rank <= request.multiPV)
             lines.set(pv.rank, pv);
-        } else if (line.startsWith("bestmove")) {
+        } else if (/^bestmove(?:\s|$)/.test(line)) {
           const move = line.split(/\s+/)[1];
           const none = move === "(none)" || move === "0000";
           if (!move || (!none && !uciMove.test(move)))

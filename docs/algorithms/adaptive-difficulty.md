@@ -43,4 +43,4 @@ target = min(20, max(0, target + min(1, max(-1, step))))
 
 Zero total weight holds the previous state. Mean quality between 66% and 78% leaves the target steady. Each update moves at most one point. Old errors can still lower the target after a good move. The history shows the trend, before and after targets, quality and confidence.
 
-All thresholds are experimental. Pass a copy of `defaults` with overrides to `update`, `settings` and `choose` for experiments. Keep positive scales, a positive integer window and probabilities in [0, 1]. Starting levels live in `presets`. See [reply selection](opponent-selection.md) and [seeded simulations](../../benchmarks/README.md#phase-4-controller-comparison).
+All thresholds are experimental. Pass a copy of `defaults` with overrides to `update`, `settings` and `choose` for experiments. Keep positive scales, a positive integer window and probabilities in [0, 1]. Starting levels live in `presets`. See [reply selection](opponent-selection.md) and [seeded simulations](../../benchmarks/README.md#controller-comparison).

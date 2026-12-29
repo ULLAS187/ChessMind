@@ -10,7 +10,7 @@ The bridge checks every candidate against legal moves, including promotion piece
 
 1. Preserve the shortest reported winning mate at the principal line's depth, excluding immediate draws.
 2. Keep rank one in check, in a losing position, for remaining mate scores, below depth 7 or when the principal move allows a draw.
-3. Consider only different moves at the same depth with a nonnegative centipawn score no higher than rank one. A lead of at least 100 cp must retain at least 100 cp. Chess core excludes alternatives allowing immediate draws, including stalemate, the fifty-move rule and threefold repetition.
+3. Consider only different moves at the same depth with a nonnegative centipawn score no higher than rank one. A lead of at least 100 cp must retain at least 100 cp. Chess core excludes alternatives allowing immediate draws, including stalemate, the fifty-move rule and threefold repetition. This includes claims the opponent can make by declaring an intended move.
 4. Set the ordinary gap limit to `55 - 45 × target / 20` cp. With probability `0.75 × (1 - target / 20)`, pick uniformly among eligible alternatives within the limit. Otherwise keep rank one.
 5. A Blunder or Missed mate with moderate or full-depth confidence on the immediately preceding human move enables a separate 40% chance. When triggered, replace the ordinary draw in step 4 with uniform selection within 80 cp. All safety checks remain. Mark forgiveness only if the chosen gap exceeds the ordinary limit.
 

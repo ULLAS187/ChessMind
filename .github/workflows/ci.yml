@@ -20,6 +20,7 @@ jobs:
       - run: python -m pip install uv==0.14.0
       - run: pnpm install --frozen-lockfile
       - run: uv sync --project apps/api --locked
+      - run: uv sync --project ml --locked
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck
