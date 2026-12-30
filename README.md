@@ -62,6 +62,3 @@ The API has no accounts or authentication. Keep it on loopback. The default setu
 | Experiments                          | [Training](ml/README.md) · [Rating evaluation](benchmarks/opening-rating.md) · [Simulations and measurements](benchmarks/README.md)               |
 | Project                              | [Engineering guide](AGENTS.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Contribution guide](CONTRIBUTING.md)                        |
 
-## License and attribution
-
-The owner has not selected a project license. Third-party components retain their own terms. See the [dependency and attribution review](docs/release/licenses.md), including Stockfish.js, its network and the chess pieces, before considering redistribution.
