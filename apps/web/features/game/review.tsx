@@ -7,6 +7,7 @@ import {
   type Score,
   type Analysis,
 } from "@chessmind/evaluation";
+import { explain, type Level } from "./coaching";
 import { Piece } from "./board";
 
 function format(score: Score) {
@@ -142,17 +143,16 @@ function Diagram({ report, flipped }: { report: Analysis; flipped: boolean }) {
 }
 
 export function Review({
-  challenge,
+  level,
   report,
   flipped,
   close,
 }: {
   report: Analysis;
   flipped: boolean;
-  challenge: boolean;
+  level: Level;
   close: () => void;
 }) {
-  const [revealed, reveal] = useState(!challenge);
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current!;
@@ -188,6 +188,7 @@ export function Review({
           <X size={18} />
         </button>
       </div>
+      <p>{explain(report, level)}</p>
       {motifs.length > 0 && <p>{motifs.join(" · ")}</p>}
       <dl>
         <dt>White evaluation</dt>
@@ -208,10 +209,7 @@ export function Review({
         Depth {before.depth} / {after.depth ?? "terminal"} · Estimated change in
         percentage points
       </p>
-      {alternative && !revealed && (
-        <button onClick={() => reveal(true)}>Reveal alternative</button>
-      )}
-      {alternative && revealed && (
+      {alternative && (
         <>
           <h3>
             Instead of {move.san}, {alternative.san}

@@ -10,7 +10,8 @@ test("save, retry, export and clear a local adaptive game", async ({
   await page.goto("/");
   expect((await page.request.get("/api/profile")).status()).toBe(403);
   await click("Play computer");
-  await click("Adaptive");
+  await click("Varied");
+
   await click("Start new game");
   await click("Import");
   await page.getByLabel("Paste PGN").fill("1. f3 e5 *");
@@ -43,10 +44,19 @@ test("save, retry, export and clear a local adaptive game", async ({
   expect(data.profile.overall.moves).toBeLessThanOrEqual(1);
   expect(data.profile.clock).toEqual({});
   const game = data.games[0].game;
+  expect(game.mode).toBe("adaptive");
+  expect(game.personality).toBe("Varied");
   expect(game.imported).toBe(2);
   expect(game.moves[2].analysis.grade).toBe("Blunder");
   expect(game.moves[2].adjustment.previous).toBe(10);
+  expect(game.moves[3].reply.moveTimeMs).toBe(800);
   expect(game.moves[3].reply.reason).toContain("forced mate");
+  const dashboard = await page.context().newPage();
+  await dashboard.goto("/dashboard");
+  await dashboard.getByRole("button", { name: /White · Varied/ }).click();
+  await dashboard.getByLabel("Last position").click();
+  await expect(dashboard.locator(".notes")).toContainText("Qh4#");
+  await dashboard.close();
   await click("Delete profile");
   await click("Confirm deletion");
   await expect(dialog).toContainText("Saved profile deleted.");

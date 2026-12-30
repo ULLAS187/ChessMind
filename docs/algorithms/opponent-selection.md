@@ -1,8 +1,8 @@
 # Opponent selection
 
-**Fixed** uses Stockfish Skill Level 0, 10 or 20 for Casual, Club or Expert. It requests three lines and plays the legal UCI bestmove. This remains the default.
+**Fixed** uses Stockfish Skill Level 0, 10 or 20 for Casual, Club or Expert. It requests three lines and plays the legal UCI bestmove. This path remains available for internal comparisons.
 
-**Adaptive** uses Skill Level 20 so Stockfish's own weakening policy does not control selection. It requests four principal variations and limits depth to `round(8 + 10 × target / 20)`. Both modes respect the selected search budget of 200, 500, 1,000 or 3,000 ms. Search can finish below the depth limit. Nearby targets can yield identical settings and moves.
+**Adaptive** uses Skill Level 20 so Stockfish's own weakening policy does not control selection. It requests four principal variations and limits depth to `round(8 + 10 × target / 20)`. Computer games started from the interface always use adaptive play with an 800 ms search limit. Search can finish below the depth limit. Nearby targets can yield identical settings and moves.
 
 ## Selection rules
 
@@ -21,3 +21,15 @@ An empty alternative set always keeps rank one. A forced reply cannot be swapped
 The browser samples one unsigned 32-bit seed per game. Each decision uses Mulberry32 with the seed plus the reply ply modulo 2^32. The session retains that decision seed, legal lines, settings, selected move, gap and reason. Identical inputs reproduce selection. Time-limited Stockfish output can vary between runs.
 
 The computer waits up to `analysisWaitMs` (850 ms) for pending human reports before starting the search. This time is separate from the move budget. If analysis fails or runs late, the last available target applies. Later reports update future decisions in move order. New games and imports start fresh. Retry preserves completed adjustments. PGN export contains the chess game only.
+
+## Playing styles
+
+Every style uses the same adaptive estimate, search configuration, seeded generator, mate protection, defensive rules and candidate limits. The experimental presets in `packages/adaptive-engine/index.ts` adjust two probabilities. Steps 4 and 5 above describe Balanced, the default.
+
+| Style    | Variation probability before strength scaling | Wider margin after a serious error |
+| -------- | --------------------------------------------- | ---------------------------------- |
+| Balanced | 75%                                           | 40%                                |
+| Precise  | 0%                                            | 0%                                 |
+| Varied   | 100%                                          | 20%                                |
+
+Multiply the variation probability by `1 − target / 20`. The wider-margin branch runs first when eligible. Precise follows the principal line subject to mate protection. Varied favors ordinary close alternatives. Forced positions may produce identical moves across all styles. These styles have no Elo calibration.

@@ -2,22 +2,13 @@ import { useEffect, useMemo, useState } from "react";
 import type { Analysis, Evaluation } from "@chessmind/evaluation";
 import { explain, facts, validate, type Level, type Plan } from "./coaching";
 
-function Feedback({
-  report,
-  level,
-  online,
-}: {
-  report: Analysis;
-  level: Level;
-  online: boolean;
-}) {
+function Feedback({ report, level }: { report: Analysis; level: Level }) {
   const [plan, setPlan] = useState<Plan>();
   const feedback = useMemo(
     () => explain(report, level, plan),
     [report, level, plan],
   );
   useEffect(() => {
-    if (!online) return;
     const cancel = new AbortController();
     const signal = AbortSignal.any([cancel.signal, AbortSignal.timeout(6000)]);
     const payload = facts(report, level);
@@ -38,7 +29,7 @@ function Feedback({
     }
     void request();
     return () => cancel.abort();
-  }, [report, level, online]);
+  }, [report, level]);
   return (
     <p aria-live="polite">
       <strong>
@@ -75,22 +66,18 @@ function Hint({ current }: { current?: Evaluation }) {
 export function Coach({
   report,
   current,
+  level,
+  setLevel,
   canHint,
-  challenge,
-  toggle,
   turnKey,
 }: {
   report?: Analysis;
   current?: Evaluation;
+  level: Level;
+  setLevel: (value: Level) => void;
   canHint: boolean;
-  challenge: boolean;
-  toggle: (on: boolean) => void;
   turnKey: string;
 }) {
-  const [level, setLevel] = useState<Level>("beginner");
-  const [online, enable] = useState(false);
-  const [revealed, reveal] = useState<Analysis>();
-  const hidden = challenge && report !== revealed;
   return (
     <section className="coach" aria-label="Move coach">
       <div className="coach-controls">
@@ -107,45 +94,14 @@ export function Coach({
           <option value="beginner">Beginner</option>
           <option value="intermediate">Intermediate</option>
         </select>
-        <label>
-          <input
-            type="checkbox"
-            checked={challenge}
-            onChange={(e) => {
-              reveal(undefined);
-              toggle(e.target.checked);
-            }}
-          />{" "}
-          Challenge
-        </label>
-      </div>
-      {report &&
-        (hidden ? (
-          <button onClick={() => reveal(report)}>Reveal feedback</button>
-        ) : (
-          <Feedback
-            key={[report.move.before, report.move.uci, level, online].join(":")}
-            report={report}
-            level={level}
-            online={online}
-          />
-        ))}
-      <div className="coach-controls">
-        <label>
-          <input
-            type="checkbox"
-            checked={online}
-            onChange={(e) => enable(e.target.checked)}
-          />{" "}
-          Share move facts with AI
-        </label>
         {canHint && <Hint key={turnKey} current={current} />}
       </div>
-      {online && (
-        <small>
-          Configured provider may use Gemini cloud. Local feedback stays
-          available.
-        </small>
+      {report && (
+        <Feedback
+          key={[report.move.before, report.move.uci, level].join(":")}
+          report={report}
+          level={level}
+        />
       )}
     </section>
   );

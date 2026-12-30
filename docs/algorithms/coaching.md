@@ -12,10 +12,10 @@ Beginner explanations favor simple language. Intermediate feedback can quantify 
 
 ## Optional provider
 
-With consent, the browser sends [structured facts](../api/overview.md#post-coaching) through Next.js to FastAPI. Gemini or Ollama chooses a direct explanation or a guided question and one practice topic. The provider must repeat all three move references exactly, including null values. Both the API and the browser check the references by role. Even a legal move fails validation if the engine did not supply it for that role.
+The browser automatically sends [structured facts](../api/overview.md#post-coaching) through Next.js to FastAPI. Gemini or Ollama chooses a direct explanation or a guided question and one practice topic. The provider must repeat all three move references exactly, including null values. Both the API and the browser check the references by role. Even a legal move fails validation if the engine did not supply it for that role.
 
 The browser renders only its own verified chess facts and approved teaching language. No free-form provider text enters the interface. This deliberately limits variety. A provider failure, invalid reply, exhausted budget or absent API leaves the deterministic explanation available.
 
-## Challenge mode
+## Adaptive challenge
 
-Challenge hides the evaluation, automatic feedback and alternative notation. Opening move review still requires an explicit action to reveal the alternative and diagram. Reveal feedback applies to one report. The next human report starts hidden. The optional hint gives no destination square. Hidden reports trigger no coaching requests.
+The [adaptive controller](adaptive-difficulty.md) raises the challenge in response to sustained strong play. Feedback and alternatives remain visible. Each graded move also has a local explanation in move review, including earlier moves that finished analysis out of order.

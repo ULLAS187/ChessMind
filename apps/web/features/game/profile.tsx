@@ -16,6 +16,7 @@ function snapshot(match: Match, player: Color) {
     reason: position.outcome!.reason,
     starting_fen: position.startingFen,
     imported: match.imported,
+    personality: session?.personality,
     prior: session?.prior,
     prediction:
       prediction?.status === "ready"

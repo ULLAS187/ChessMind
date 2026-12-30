@@ -24,6 +24,7 @@ import { connectComputer } from "./computer";
 import { createMatch } from "./store";
 import { connectAnalysis, type AnalysisState } from "./analysis";
 import { EvalBar, Grade, Review } from "./review";
+import type { Level } from "./coaching";
 import { Coach } from "./coach";
 import { Difficulty } from "./difficulty";
 import { GameDialog, type Panel } from "./dialog";
@@ -54,8 +55,8 @@ function Player({
 }
 
 function History({
-  challenge,
-  toggle,
+  level,
+  setLevel,
   gameId,
   position,
   waiting,
@@ -65,9 +66,9 @@ function History({
   retry,
 }: {
   position: Position;
-  challenge: boolean;
-  toggle: (on: boolean) => void;
   gameId: number;
+  level: Level;
+  setLevel: (value: Level) => void;
   waiting: boolean;
   analysis: AnalysisState;
   human?: Color;
@@ -106,10 +107,10 @@ function History({
   return (
     <>
       <Coach
+        level={level}
+        setLevel={setLevel}
         key={gameId}
         report={latest}
-        challenge={challenge}
-        toggle={toggle}
         current={analysis.current}
         canHint={!waiting && !position.outcome}
         turnKey={gameId + ":" + moves.length}
@@ -130,7 +131,7 @@ function History({
               {latest.move.san} · {latest.grade}
             </strong>
             <span>
-              {!challenge && latest.alternative
+              {latest.alternative
                 ? "Instead " + latest.alternative.san
                 : "Details"}
             </span>
@@ -199,8 +200,8 @@ function History({
 
 export function Table() {
   const [store] = useState(createMatch);
-  const [challenge, toggle] = useState(false);
   const match = useStore(store);
+  const [level, setLevel] = useState<Level>("beginner");
   const { position, gameId, opponent, status } = match;
   const computerTurn = !!opponent && opponent.human !== position.turn;
   useEffect(() => connectInference(store), [store, gameId]);
@@ -261,10 +262,7 @@ export function Table() {
           </button>
         </div>
         <div className="board-area">
-          <EvalBar
-            score={challenge ? undefined : analysis.current?.score}
-            flipped={flipped}
-          />
+          <EvalBar score={analysis.current?.score} flipped={flipped} />
           <Board
             locked={computerTurn}
             key={match.gameId}
@@ -293,14 +291,7 @@ export function Table() {
                 failed={analysis.failed}
               />
             ) : (
-              <p>
-                {opponent
-                  ? opponent.level +
-                    " · " +
-                    opponent.moveTimeMs / 1000 +
-                    " s per move"
-                  : "Two players"}
-              </p>
+              <p>{opponent?.level ?? "Two players"}</p>
             )}
           </div>
         </div>
@@ -349,8 +340,8 @@ export function Table() {
                 (position.check ? " in check" : " to move")}
         </div>
         <History
-          challenge={challenge}
-          toggle={toggle}
+          level={level}
+          setLevel={setLevel}
           gameId={gameId}
           position={position}
           waiting={computerTurn}
@@ -395,7 +386,7 @@ export function Table() {
       </aside>
       {report && (
         <Review
-          challenge={challenge}
+          level={level}
           report={report}
           flipped={flipped}
           close={() => inspect(null)}

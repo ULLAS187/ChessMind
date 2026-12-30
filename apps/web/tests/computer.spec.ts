@@ -3,12 +3,11 @@ import { test, expect, type Page } from "@playwright/test";
 function button(page: Page, name: string) {
   return page.getByRole("button", { name, exact: true });
 }
-async function start(page: Page, color: string, ms = 200) {
+async function start(page: Page, color: string) {
   await page.goto("/");
   await button(page, "Play computer").click();
   await button(page, color).click();
   await button(page, "Expert").click();
-  await page.getByLabel("Time per move").selectOption(String(ms));
   await button(page, "Start new game").click();
 }
 test("real worker plays White then Black and respects orientation", async ({
@@ -32,7 +31,19 @@ test("real worker plays White then Black and respects orientation", async ({
 test("reset during search cancels worker and leaves local board responsive", async ({
   page,
 }) => {
-  await start(page, "Black", 3000);
+  // Keep the real worker searching until reset, independent of machine speed.
+  await page.addInitScript(() => {
+    const send = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function (message: string) {
+      send.call(
+        this,
+        typeof message === "string" && message.startsWith("go ")
+          ? "go infinite"
+          : message,
+      );
+    };
+  });
+  await start(page, "Black");
   await expect(page.getByText("Stockfish is thinking…")).toBeVisible();
   await expect(page.locator(".cell").first()).toBeDisabled();
   await button(page, "Flip board").click();
@@ -97,4 +108,17 @@ test("warns before unloading a game with moves", async ({ page }) => {
   expect(warning.type()).toBe("beforeunload");
   await warning.dismiss();
   await expect(page.getByRole("table")).toContainText("e4");
+});
+
+test("Draw and Resign fill the same width as New game", async ({ page }) => {
+  await page.goto("/");
+  for (const width of [320, 1290]) {
+    await page.setViewportSize({ width, height: 930 });
+    const draw = await button(page, "Draw").boundingBox();
+    const resign = await button(page, "Resign").boundingBox();
+    const start = await button(page, "New game").boundingBox();
+    expect(draw!.width).toBeCloseTo(resign!.width, 0);
+    expect(draw!.x).toBe(start!.x);
+    expect(resign!.x + resign!.width).toBeCloseTo(start!.x + start!.width, 0);
+  }
 });

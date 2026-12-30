@@ -1,5 +1,7 @@
 import {
   choose,
+  personalities,
+  type Personality,
   initial,
   presets,
   update,
@@ -58,6 +60,7 @@ export type Inference =
     };
 
 export type Session = {
+  personality?: Personality;
   inference?: Inference;
   prior?: number;
   state: State;
@@ -76,6 +79,7 @@ export function startSession(
   const start = presets[opponent.level].start;
   return {
     start,
+    personality: opponent.personality ?? "Balanced",
     prior: opponent.prior,
     inference: opponent.assist
       ? {
@@ -209,12 +213,16 @@ export function selectReply(
   const seed = (session.seed + ply) >>> 0;
   const last = session.changes.at(-1);
   const target = session.state.target;
-  const selection = choose(lines, {
-    target,
-    seed,
-    inCheck: position.check,
-    seriousError: last?.ply === ply - 1 && last.serious,
-  });
+  const selection = choose(
+    lines,
+    {
+      target,
+      seed,
+      inCheck: position.check,
+      seriousError: last?.ply === ply - 1 && last.serious,
+    },
+    personalities[session.personality ?? "Balanced"],
+  );
   return {
     ...selection,
     lines,

@@ -20,7 +20,7 @@ The independent TypeScript package `@chessmind/engine` accepts a worker factory.
 
 A search sends Skill Level, MultiPV, the initial FEN, the full UCI move list and the search limits. The adapter accepts integer skill 0–20, MultiPV 1–32, time 1–30,000 ms and optional depth 1–128. It keeps the latest line per rank with raw UCI depth, score unit, signed value and principal variation. Different ranks can have different depths. The result exposes the engine's chosen move separately. Fixed mode requests three lines and plays only the reported bestmove after matching it against legal moves, including promotions. A position with fewer legal replies can return fewer lines.
 
-The fixed controller assigns Casual, Club and Expert to skills 0, 10 and 20. It samples Random once per new game. The selected time budget is 200, 500, 1,000 or 3,000 ms. Club and 500 ms are defaults. These are product settings without Elo calibration. Search outcomes can vary with timing and Stockfish skill selection.
+The fixed controller assigns Casual, Club and Expert to skills 0, 10 and 20. It samples Random once per new game. The game setup always starts adaptive play with an 800 ms search limit. Club is the default starting level. Fixed settings remain available to internal tests and simulations. These are product settings without Elo calibration. Search outcomes can vary with timing and Stockfish skill selection.
 
 A new game, successful import, retry or local fallback changes the game identifier. The controller unsubscribes and terminates the old worker. Termination interrupts single-threaded WASM even during a blocking search. Results must still match the active game identifier and position snapshot. A timeout, worker error or illegal reply offers retry or local play with the same position. A finished game terminates the worker. Imports retain the selected opponent and side. Computer games allow draw claims, while mutual agreement is reserved for local games.
 
@@ -88,8 +88,16 @@ The browser owns feature extraction, deadlines and response validation. The stan
 
 The browser owns deterministic explanations, hint visibility and the final validation of move references. The FastAPI service accepts structured reports and returns teaching plans through a provider-independent interface. The Gemini and Ollama adapters own credentials, provider requests and response decoding. The service bounds provider usage and caches validated plans in memory.
 
-Coaching reads analysis reports without writing to the match store. No coaching result can make a move, change a grade or adjust difficulty. See [grounding and challenge behavior](../algorithms/coaching.md).
+Coaching reads analysis reports without writing to the match store. No coaching result can make a move, change a grade or adjust difficulty. See [grounding and automatic feedback](../algorithms/coaching.md).
 
 ## Phase 8 local profiles
 
 The API separates HTTP handling (`profile_routes.py`), Pydantic contracts (`records.py`), SQLAlchemy Core persistence (`storage.py`) and pure aggregation (`profile.py`). Alembic revision 0001 uses portable integer, string and JSON columns. Each immutable game includes ordered plies and optional adaptation events in one JSON document. The unique game identifier prevents retries from inflating evidence. Reads rebuild profiles in memory, with cost proportional to saved history. Only SQLite has been tested. The [profile contract](../api/overview.md#local-profile) assumes one trusted local user.
+
+## Phase 9 dashboard and training
+
+The game header opens `/dashboard` in a separate tab to preserve the live match. The dashboard reads the existing loopback profile export on demand. Recharts loads on the dashboard route. Charts separate reported ratings, opening predictions and eligible move accuracy. Each chart includes a dated text list. See [measurement limits](../algorithms/player-rating.md#dashboard-measures).
+
+The dashboard reconstructs the selected game from its starting FEN and ordered UCI moves using chess core. It compares the resulting SAN, piece, mover and board result with saved fields and checks alternatives on the original positions. An inconsistent line stops review for that game. Review uses the original saved grades. The final result can include a resignation or agreement outside the board state.
+
+Practice uses an isolated board. A drill covers one decision and supports promotion, retry and explicit solution reveal. Matching a saved move does not prove it is uniquely best. No additional engine, cloud request or profile write is required. The export and chart data scale with the entire archive. The browser replays only the selected game.

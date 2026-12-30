@@ -41,7 +41,7 @@ Local feedback needs no credentials. The API uses the existing locked [HTTPX](ht
 - **Gemini**. Set `CHESSMIND_COACH=gemini`, `CHESSMIND_COACH_MODEL` to a supported model ID without the models/ prefix and `GEMINI_API_KEY` through your server-side secret manager. Use a model supporting [structured JSON output](https://ai.google.dev/gemini-api/docs/structured-output). Keep the key out of web environment files, shell history and Git.
 - **Ollama**. Run Ollama on 127.0.0.1 port 11434 with an installed local model supporting [structured output](https://docs.ollama.com/capabilities/structured-outputs). Set `CHESSMIND_COACH=ollama` and `CHESSMIND_COACH_MODEL` to its installed tag. Use a local model for private play. Slow starts may exceed the four-second deadline.
 
-Run `pnpm api` in that environment. In the game, enable **Share move facts with AI** to send the latest report and subsequent reports. This can incur cloud charges. Leave sharing off to keep coaching local. New games reset sharing. Never expose this unauthenticated local API publicly.
+Run `pnpm api` in that environment. The browser automatically sends structured facts for each displayed player report to the configured API, including after imports. Gemini configuration sends those facts to the cloud and may incur charges. Use the default `CHESSMIND_COACH=local` for local feedback. Never expose this unauthenticated local API publicly.
 
 ## Local profile
 
@@ -58,3 +58,7 @@ Start `pnpm dev` in another terminal. Both services must use loopback. The defau
 [SQLAlchemy](https://pypi.org/project/SQLAlchemy/) and [Alembic](https://pypi.org/project/alembic/) support Python 3.14 and use the MIT license. The API lockfile pins 2.0.59 and 1.20.1 respectively. Check schema drift with `uv run --directory apps/api alembic check`. Back up the database before changing revisions. Downgrading to base drops all saved games.
 
 Local storage is unencrypted. Anyone with access to the running services or file can access this single profile. Keep it private. Deletion clears database rows and derived statistics. It does not erase downloads, backups, the current board or residual disk data.
+
+## Dashboard
+
+Run `pnpm install --frozen-lockfile` after updating. Follow [local profile setup](#local-profile) and open http://127.0.0.1:3000/dashboard. The dashboard uses [Recharts 3.11.3](https://github.com/recharts/recharts) with [react-is 19.3.1](https://www.npmjs.com/package/react-is), both MIT licensed. The latter matches the locked React version. The dashboard uses the existing local database and needs no coaching credentials.

@@ -31,7 +31,7 @@ for (const offline of [false, true])
         await page.route("**/api/inference", (route) => route.abort());
       await page.goto("/");
       await page.getByText("Play computer", { exact: true }).click();
-      await page.getByText("Adaptive", { exact: true }).click();
+
       await page.getByLabel(/ML assistance/).check();
       await page.getByLabel(/Long-term/).fill("1700");
       await page.getByText("Start new game").click();

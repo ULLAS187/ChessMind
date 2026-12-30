@@ -1,28 +1,24 @@
 import { test, expect } from "@playwright/test";
 
-test("challenge hides the line until requested, including in move review", async ({
+test("feedback and alternatives appear automatically on mobile", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto("/");
-  await page.getByLabel("Challenge", { exact: true }).check();
+  await expect(page.locator(".coach input")).toHaveCount(0);
   await page.getByRole("button", { name: "Import", exact: true }).click();
   await page.getByLabel("Paste PGN").fill("1. f3 e5 2. g4 *");
   await page.getByRole("button", { name: "Load PGN" }).click();
   const coach = page.getByRole("region", { name: "Move coach" });
-  await expect(coach.getByText("Reveal feedback")).toBeVisible({
-    timeout: 15000,
-  });
-  await expect(coach).not.toContainText("Qh4");
-  await expect(page.locator(".summary")).not.toContainText("Instead");
+  await expect(coach).toContainText("Qh4# gives checkmate", { timeout: 15000 });
+  await expect(page.locator(".summary")).toContainText("Instead");
   await page.getByRole("button", { name: "g4 · Blunder", exact: true }).click();
-  await expect(page.getByTestId("alternative-arrow")).toHaveCount(0);
-  await page.getByText("Reveal alternative").click();
+  await expect(page.getByRole("dialog")).toContainText("Qh4# gives checkmate");
   await expect(page.getByTestId("alternative-arrow")).toBeVisible();
   await page.keyboard.press("Escape");
   await coach.getByText("Hint", { exact: true }).click();
   await expect(coach).toContainText("piece on d8");
-  await coach.getByText("Reveal feedback").click();
+
   await expect(coach).toContainText("Qh4# gives checkmate");
   await page.getByLabel("Explanation level").selectOption("intermediate");
   await expect(coach).toContainText("escape squares");
@@ -31,7 +27,7 @@ test("challenge hides the line until requested, including in move review", async
   );
   for (const square of ["d8", "h4"])
     await page.locator('[data-square="' + square + '"]').click();
-  await expect(coach.getByText("Reveal feedback")).toBeVisible();
+  await expect(coach).toContainText("no legal escape");
   await expect(coach).not.toContainText("piece on d8");
 });
 
@@ -58,7 +54,6 @@ test("slow coaching never blocks the next move or replaces newer feedback", asyn
     });
   });
   await page.goto("/");
-  await page.getByLabel("Share move facts with AI").check();
   const sent = page.waitForRequest("**/api/coaching");
   for (const square of ["e2", "e4"])
     await page.locator('[data-square="' + square + '"]').click();
@@ -72,7 +67,7 @@ test("slow coaching never blocks the next move or replaces newer feedback", asyn
   await expect(page.locator(".summary")).toContainText("e5");
 });
 
-test("coaching stays local until enabled and accepts a matching provider plan", async ({
+test("coaching automatically requests and accepts a matching provider plan", async ({
   page,
 }) => {
   let calls = 0;
@@ -94,13 +89,8 @@ test("coaching stays local until enabled and accepts a matching provider plan", 
   for (const square of ["e2", "e4"])
     await page.locator('[data-square="' + square + '"]').click();
   const text = page.locator(".coach p");
-  await expect(text).toContainText("Local", { timeout: 12000 });
-  expect(calls).toBe(0);
-  await page.getByLabel("Share move facts with AI").check();
-  await expect(text).toContainText("Ollama");
+  await expect(text).toContainText("Ollama", { timeout: 12000 });
   await expect(text).toContainText("Try two moves");
-  await page.getByLabel("Share move facts with AI").uncheck();
-  await expect(text).toContainText("Local");
   expect(calls).toBe(1);
 });
 

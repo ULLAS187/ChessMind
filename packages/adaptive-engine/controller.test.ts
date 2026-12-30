@@ -4,6 +4,7 @@ import {
   update,
   settings,
   defaults,
+  personalities,
   choose,
   seeded,
   type Evidence,
@@ -192,4 +193,25 @@ it("blends optional skill signals within existing bounds and respects forced mov
   expect(
     update(start, strong, defaults, signal).state.target,
   ).toBeLessThanOrEqual(11);
+});
+
+it("styles vary safe selection without relaxing tactical safeguards", () => {
+  const lines: Candidate[] = [
+    { rank: 1, move: "e2e4", depth: 12, score: { unit: "cp", value: 40 } },
+    { rank: 2, move: "d2d4", depth: 12, score: { unit: "cp", value: 35 } },
+  ];
+  const context = { seed: 0, target: 0, seriousError: false, inCheck: false };
+  expect(choose(lines, context, personalities.Precise).move).toBe("e2e4");
+  expect(choose(lines, context, personalities.Varied).move).toBe("d2d4");
+  expect(choose(lines, context, personalities.Balanced)).toEqual(
+    choose(lines, context),
+  );
+  for (const style of Object.values(personalities)) {
+    expect(choose(lines, { ...context, inCheck: true }, style).move).toBe(
+      "e2e4",
+    );
+    expect(
+      choose([lines[0]!, { ...lines[1]!, draws: true }], context, style).move,
+    ).toBe("e2e4");
+  }
 });

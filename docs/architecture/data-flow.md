@@ -134,13 +134,20 @@ Validate every move at the core boundary. Tie asynchronous results to game and p
 
 ## Move feedback
 
-1. The history panel selects the latest human report. The coach renders verified local feedback immediately unless challenge mode hides it.
-2. With sharing enabled and feedback visible, the browser sends the report facts and level through the same-origin coaching proxy.
+1. The history panel selects the latest human report. The coach renders verified local feedback immediately.
+2. The browser automatically sends the report facts and level through the same-origin coaching proxy.
 3. FastAPI checks the schema and cache. Within budget it requests a structured plan from the configured provider. Invalid plans use deterministic defaults.
-4. The browser checks role-specific move references and the allowed style and tip before rendering. It never displays raw provider text. Turning off sharing, changing level, hiding feedback, replacing a report or starting a game cancels the pending browser request. An upstream request already sent may finish within its deadline.
+4. The browser checks role-specific move references and the allowed style and tip before rendering. It never displays raw provider text. Changing level, replacing a report or starting a game cancels the pending browser request. An upstream request already sent may finish within its deadline.
 
 ## Local profile
 
 After a result and all move reports, **Save game** sends an immutable snapshot through the same-origin profile route. Local players select one side explicitly. Computer games use the assigned human color. A new game or import gets a fresh identifier. Retry keeps the identifier. No profile requests run during normal play.
 
 FastAPI validates the snapshot and writes one transaction. Export reads the saved games in insertion order and derives statistics from that same collection. Confirmed deletion removes the source records together. No separate aggregate cache remains. Profile operations never send data to coaching or inference.
+
+## Review and practice
+
+1. Opening or refreshing the dashboard requests the profile export through the local proxy. Old requests are cancelled on refresh or unmount.
+2. The dashboard groups rating sources separately, converts complete error-rate windows into percentages and maps supported recurring patterns to practice advice.
+3. Selecting a game validates the line. First, Previous, Next, Last and notation controls choose the displayed position. Every saved ply remains available, including imported prefixes and computer moves.
+4. Practice starts immediately before an eligible player mistake. Chess core limits attempts to legal moves. The trainer compares the complete UCI move, including promotion, with the saved alternative. Retry restores the original position. Nothing feeds back into the live controller.

@@ -71,6 +71,13 @@ export type Evidence = {
   materialGap: number;
   elapsedMs?: number;
 };
+export const personalities = {
+  Balanced: defaults,
+  Precise: { ...defaults, variationChance: 0, mercyChance: 0 },
+  Varied: { ...defaults, variationChance: 1, mercyChance: 0.2 },
+} satisfies Record<string, Config>;
+export type Personality = keyof typeof personalities;
+
 type Sample = { quality: number; weight: number };
 export type State = {
   target: number;

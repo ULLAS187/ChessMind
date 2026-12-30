@@ -85,3 +85,7 @@ Run [the migration](../development/setup.md#local-profile) first. The loopback A
 - `DELETE /profile` clears all saved games and returns 204.
 
 Next.js maps POST, GET and DELETE at `/api/profile` to save, export and clear respectively. It requires the `X-ChessMind: profile` header, accepts only loopback hosts and HTTP loopback upstreams, rejects redirects and limits POST to four million characters. Upstream timeout is five seconds. Browser timeout is eight seconds.
+
+### Dashboard compatibility
+
+The dashboard uses the existing version 1 export. Game records accept an optional `personality` of `Balanced`, `Precise` or `Varied`. Older snapshots load with a null personality. The JSON column requires no new migration. Refresh the dashboard after saving or deleting games in another tab. Closing the tab clears the in-memory review.

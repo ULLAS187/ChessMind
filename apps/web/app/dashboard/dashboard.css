@@ -1,0 +1,214 @@
+.dashboard {
+  --size: 100%;
+  padding: clamp(18px, 4vw, 48px) 0 72px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.dashboard h1 {
+  font-size: clamp(29px, 4vw, 48px);
+  margin: 0;
+}
+.dashboard .mast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+  gap: 10px;
+}
+.dashboard:has(.study) .mast h1 {
+  display: none;
+}
+.dashboard:has(.study) .mast {
+  float: right;
+  margin: 0;
+}
+.dashboard button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 14px;
+}
+.dashboard button:disabled {
+  cursor: default;
+}
+.dashboard h2 {
+  font-size: 21px;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+}
+.dashboard h2 span {
+  font-size: 15px;
+  color: var(--subtle);
+  margin-left: 5px;
+}
+.dashboard p,
+.dashboard small,
+.trend summary {
+  color: var(--subtle);
+  line-height: 1.6;
+}
+.dashboard p {
+  margin: 8px 0;
+}
+.dashboard h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.empty-profile {
+  background: #103f36 url("/knight.svg") no-repeat right center;
+  background-size: auto 100%;
+  color: white;
+  padding: 48px;
+  border-radius: 16px;
+}
+.empty-profile p {
+  max-width: 55%;
+  color: #d0ead6;
+  margin: 15px 0 24px;
+}
+.empty-profile .primary {
+  background: #d0ead6;
+  color: #103f36;
+  width: 140px;
+}
+.trends,
+.ledger,
+.study {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.trends {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.trend {
+  padding: 22px;
+  min-width: 0;
+}
+.trend + .trend {
+  border-left: 1px solid var(--border);
+}
+.trend strong {
+  display: block;
+  font-size: 26px;
+  color: var(--brand);
+}
+.trend summary {
+  cursor: pointer;
+}
+.trend p,
+.trend summary {
+  font-size: 13px;
+}
+.missing {
+  padding: 32px 0;
+  border-bottom: 1px dashed var(--border);
+}
+.ledger,
+.study {
+  margin-top: 34px;
+  gap: clamp(20px, 4vw, 48px);
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+}
+.ledger h2 {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.ledger h2:not(:first-child) {
+  margin-top: 28px;
+}
+.dashboard .entry {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--border);
+  padding: 14px 4px;
+  background: transparent;
+  gap: 12px;
+}
+.dashboard .entry:hover,
+.notation-list button[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--brand);
+}
+.entry span:first-child {
+  margin-right: auto;
+}
+.entry small {
+  display: block;
+  margin-top: 3px;
+}
+.pattern {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.pattern strong {
+  text-transform: capitalize;
+}
+.dashboard .back {
+  margin-bottom: 20px;
+}
+.steps,
+.notation-list {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.steps {
+  margin-top: 12px;
+  justify-content: space-between;
+}
+.steps button {
+  padding: 9px;
+}
+.steps button:disabled {
+  opacity: 0.45;
+}
+.notes {
+  padding: 20px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  align-self: start;
+}
+.notes > button {
+  width: 100%;
+  margin-top: 14px;
+}
+.notes h3 {
+  margin: 18px 0 10px;
+}
+.notation-list {
+  max-height: 280px;
+  overflow: auto;
+  padding: 5px;
+}
+.notation-list button {
+  padding: 6px 9px;
+}
+@media (max-width: 760px) {
+  .trends,
+  .ledger,
+  .study {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .trend + .trend {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+  .empty-profile {
+    padding: 24px 24px 150px;
+    background-size: auto 145px;
+    background-position: right bottom;
+  }
+  .empty-profile p {
+    max-width: none;
+  }
+  .dashboard .mast button {
+    padding: 8px;
+  }
+}

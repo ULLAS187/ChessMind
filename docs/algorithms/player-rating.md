@@ -54,3 +54,11 @@ Experimental constants live in `apps/api/app/profile.py`. For each group show co
 Group known pre-move clock readings at or below 30,000 ms as pressure and larger readings as regular. Untimed web games leave this field absent. Thinking duration alone says nothing about time remaining.
 
 Close each non-overlapping progress window at the first game boundary satisfying both minima. Record the previous error rate minus the current rate. Positive differences indicate fewer observed errors per eligible move. The first window has no comparison. Incomplete windows contribute to overall counts only. Opponent, position, search depth and selective saving can change rates. These descriptive statistics cannot establish a skill gain.
+
+## Dashboard measures
+
+The dashboard orders observations by save sequence. The horizontal axis uses equal spacing between observations. Dates show local save times. User-entered ratings and model estimates have separate series. Missing observations are omitted. Model details include the saved interval radius and version. Changing versions can affect comparisons.
+
+Move accuracy is `100 × (1 − error_rate)` rounded to one decimal place for each completed Phase 8 window. Inaccuracies count as non-errors under this definition. A single point is an observation. Interpreting change requires multiple windows. This statistic does not estimate Elo or certify improvement.
+
+Recurring phase, piece, clock and tactical groups use the existing sample rules above. Suggestions map each supported group to a practice habit. Single mistakes can be replayed before any pattern qualifies. Practice requires a live player Mistake, Blunder or Missed mate with Moderate or Full depth confidence and a distinct legal alternative. Training attempts never count toward measured performance.

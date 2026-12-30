@@ -1,7 +1,11 @@
 import { useState } from "react";
 import { Cpu, UsersRound } from "lucide-react";
-import { presets } from "@chessmind/adaptive-engine";
-import type { Opponent } from "./store";
+import {
+  presets,
+  personalities,
+  type Personality,
+} from "@chessmind/adaptive-engine";
+import { computerDefaults, type Opponent } from "./store";
 
 export function Setup({
   initial,
@@ -13,12 +17,13 @@ export function Setup({
   start: (opponent: Opponent | null) => void;
 }) {
   const [bot, setBot] = useState(computer);
-  const [adaptive, setAdaptive] = useState(initial?.adaptive ?? false);
+  const [personality, setPersonality] = useState<Personality>(
+    initial?.personality ?? "Balanced",
+  );
   const [assist, setAssist] = useState(initial?.assist ?? false);
   const [prior, setPrior] = useState(initial?.prior?.toString() ?? "");
   const invalid =
     bot &&
-    adaptive &&
     assist &&
     prior !== "" &&
     (!Number.isInteger(Number(prior)) ||
@@ -30,7 +35,6 @@ export function Setup({
   const [level, setLevel] = useState<Opponent["level"]>(
     initial?.level ?? "Club",
   );
-  const [time, setTime] = useState(initial?.moveTimeMs ?? 500);
   return (
     <div className="setup">
       <fieldset>
@@ -63,57 +67,7 @@ export function Setup({
             </div>
           </fieldset>
           <fieldset>
-            <legend>Difficulty</legend>
-            <div>
-              <button
-                aria-pressed={!adaptive}
-                onClick={() => setAdaptive(false)}
-              >
-                Fixed
-              </button>
-              <button aria-pressed={adaptive} onClick={() => setAdaptive(true)}>
-                Adaptive
-              </button>
-            </div>
-            {adaptive && (
-              <>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={assist}
-                    onChange={(e) => setAssist(e.target.checked)}
-                  />{" "}
-                  ML assistance · experimental
-                </label>
-                {assist && (
-                  <label>
-                    Long-term Lichess rating (optional)
-                    <input
-                      type="number"
-                      min="100"
-                      max="4000"
-                      value={prior}
-                      onChange={(e) => setPrior(e.target.value)}
-                    />
-                    {invalid && (
-                      <span role="alert">
-                        Enter a whole rating from 100 to 4000.
-                      </span>
-                    )}
-                  </label>
-                )}
-              </>
-            )}
-            {adaptive && (
-              <p className="mode-help">
-                {assist
-                  ? "After 10 full moves, opening statistics go to the configured API. Your rating stays local."
-                  : "Strength changes gradually with your recent moves."}
-              </p>
-            )}
-          </fieldset>
-          <fieldset>
-            <legend>{adaptive ? "Starting level" : "Stockfish level"}</legend>
+            <legend>Starting level</legend>
             <div>
               {(Object.keys(presets) as Opponent["level"][]).map((l) => (
                 <button
@@ -126,18 +80,61 @@ export function Setup({
               ))}
             </div>
           </fieldset>
+          <fieldset>
+            <legend>Playing style</legend>
+            <div>
+              {(Object.keys(personalities) as Personality[]).map((style) => (
+                <button
+                  key={style}
+                  aria-pressed={style === personality}
+                  onClick={() => setPersonality(style)}
+                >
+                  {style}
+                </button>
+              ))}
+            </div>
+            <p className="mode-help">
+              {
+                {
+                  Balanced:
+                    "Mixes strong replies with occasional safe alternatives.",
+                  Precise:
+                    "Follows the strongest line at the current search depth.",
+                  Varied: "Explores close alternatives more often.",
+                }[personality]
+              }{" "}
+              All styles adapt to your play.
+            </p>
+          </fieldset>
           <label>
-            Time per move
-            <select
-              value={time}
-              onChange={(e) => setTime(Number(e.target.value))}
-            >
-              <option value={200}>0.2 seconds</option>
-              <option value={500}>0.5 seconds</option>
-              <option value={1000}>1 second</option>
-              <option value={3000}>3 seconds</option>
-            </select>
+            <input
+              type="checkbox"
+              checked={assist}
+              onChange={(e) => setAssist(e.target.checked)}
+            />{" "}
+            ML assistance · experimental
           </label>
+          {assist && (
+            <label>
+              Long-term Lichess rating (optional)
+              <input
+                type="number"
+                min="100"
+                max="4000"
+                value={prior}
+                onChange={(e) => setPrior(e.target.value)}
+              />
+              {invalid && (
+                <span role="alert">Enter a whole rating from 100 to 4000.</span>
+              )}
+            </label>
+          )}
+          {assist && (
+            <p className="mode-help">
+              After 10 full moves, opening statistics go to the configured API.
+              Your rating stays local.
+            </p>
+          )}
         </>
       )}
       <p>Starting a new game replaces the current one.</p>
@@ -155,11 +152,10 @@ export function Setup({
                         : "b"
                       : color,
                   level,
-                  adaptive,
-                  assist: adaptive && assist,
-                  prior:
-                    adaptive && assist && prior ? Number(prior) : undefined,
-                  moveTimeMs: time,
+                  ...computerDefaults,
+                  personality,
+                  assist,
+                  prior: assist && prior ? Number(prior) : undefined,
                 }
               : null,
           )

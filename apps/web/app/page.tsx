@@ -1,4 +1,4 @@
-import { Activity } from "lucide-react";
+import { Activity, ChartNoAxesCombined } from "lucide-react";
 import Link from "next/link";
 import { Header } from "./header";
 import { Table } from "../features/game/table";
@@ -8,6 +8,17 @@ export default function Home() {
   return (
     <>
       <Header>
+        <Link
+          className="dashboard-link"
+          href="/dashboard"
+          target="_blank"
+          rel="noopener"
+          aria-label="Dashboard (new tab)"
+          title="Dashboard (new tab)"
+        >
+          <ChartNoAxesCombined size={20} />
+          <span>Dashboard</span>
+        </Link>
         <Link
           href="/status"
           target="_blank"

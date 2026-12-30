@@ -319,7 +319,7 @@ dialog h2 {
 .actions,
 .transfer {
   display: grid;
-  grid-template-columns: auto auto auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   border-top: 1px solid var(--border);
 }
@@ -338,6 +338,7 @@ dialog h2 {
   background: #184f35;
 }
 .transfer {
+  grid-template-columns: auto auto auto;
   padding: 10px 12px;
   gap: 0;
 }
@@ -465,8 +466,7 @@ dialog p[role="alert"] {
   flex: 1;
   padding: 9px 4px;
 }
-.setup input[type="number"],
-.setup select {
+.setup input[type="number"] {
   display: block;
   width: 100%;
   padding: 10px;
@@ -777,8 +777,8 @@ dialog p[role="alert"] {
   padding: 3px 6px;
   font-size: 13px;
 }
-.coach label {
-  cursor: pointer;
+.coach-controls p {
+  flex-basis: 100%;
 }
 .coach p {
   line-height: 1.45;
@@ -806,5 +806,24 @@ dialog p[role="alert"] {
   }
   .history .moves {
     max-height: 180px;
+  }
+}
+.dashboard-link {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--brand);
+  font-size: 14px;
+  font-weight: 600;
+}
+.dashboard-link:hover {
+  text-decoration: underline;
+}
+@media (max-width: 540px) {
+  .dashboard-link span {
+    display: none;
+  }
+  header .wrap > div:last-child {
+    gap: 3px;
   }
 }

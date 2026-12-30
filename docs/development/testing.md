@@ -31,9 +31,9 @@ Run `pnpm --filter @chessmind/chess-core test` for isolated rules checks. Root l
 
 Run `pnpm --filter @chessmind/engine test` for protocol tests. Root tests also check stale replies, illegal moves and the original local game. Playwright exercises the actual worker. For Firefox, run `pnpm --filter @chessmind/web exec playwright install firefox` and then `pnpm --filter @chessmind/web exec playwright test --browser=firefox` after building. CI runs Chromium.
 
-1. Open / without FastAPI. Select Play computer, Black, Expert and 3 seconds. Start a new game. Check that Black faces you and the computer moves first.
+1. Open / without FastAPI. Select Play computer, Black and Expert. Start a new game. Check that Black faces you and the computer moves first.
 2. Flip the board during search. Start another game in Local mode before the reply arrives. Confirm the fresh board remains unchanged.
-3. Try White at Casual and 0.2 seconds. Play e4 and check that one legal reply appears. Try Random. The board should face the assigned player.
+3. Try White at Casual. Play e4 and check that one legal reply appears. Try Random. The board should face the assigned player.
 4. Block the worker script in browser developer tools before starting a computer game. Unblock and retry, or switch to local play. Confirm the position survives.
 5. Start a computer game as White. Import PGN `1. e4 *` and confirm Stockfish replies. Export before leaving. Browsers can suppress unload warnings, especially on mobile.
 
@@ -53,9 +53,9 @@ Run `pnpm --filter @chessmind/evaluation test` for known positions, score normal
 
 Run `pnpm --filter @chessmind/adaptive-engine test` for estimator, stability and selection tests. Root tests include draw prevention, report ordering, delayed analysis, failure recovery and fixed versus adaptive requests. Run `pnpm simulate` for the [seeded comparison](../../benchmarks/README.md#controller-comparison).
 
-1. Select Play computer, White, Adaptive and Club. Start at 10.00 / 20. Play e4 and wait for the reply. Select the adaptive target. Check the two history entries, move quality, confidence and depth. Exact moves and estimates can vary.
+1. Select Play computer, White and Club. Start at 10.00 / 20. Play e4 and wait for the reply. Select the adaptive target. Check the two history entries, move quality, confidence and depth. Exact moves and estimates can vary.
 2. Import PGN `1. f3 e5 *` in adaptive mode. Confirm the target resets and imported moves receive no difficulty entries. Play g2 to g4. Expect Qh4#, a lower target and a forced mate explanation.
-3. Start another game in Fixed mode. Confirm the level and move time replace the adaptive control. Start as Black to check that Stockfish moves first.
+3. Start another computer game. Confirm the adaptive target resets without a mode or time selector. Start as Black to check that Stockfish moves first.
 
 ## Offline training
 
@@ -65,7 +65,7 @@ Follow the [reproduction commands](../../ml/README.md#reproduce-the-public-run).
 
 ## Optional ML assistance
 
-1. Start `pnpm api` and `pnpm dev` separately after [setup](setup.md). Open the game. Select Play computer, Adaptive and ML assistance. Enter 1700 or leave the rating blank.
+1. Start `pnpm api` and `pnpm dev` separately after [setup](setup.md). Open the game. Select Play computer and ML assistance. Enter 1700 or leave the rating blank.
 2. Start a standard game. Play ten full moves. Inspect the difficulty target and the network request to `/api/inference`. Verify ten statistics, schema and depth. The entered rating and move list stay local.
 3. Check the model version, interval, confidence and latency. Play another non-forced move and inspect difficulty history after grading.
 4. Stop the API. Repeat with a new assisted game. Confirm the unavailable message and a legal computer reply after move eleven. Without assistance there should be no inference request.
@@ -75,17 +75,27 @@ The browser tests script the opening replies and run real Stockfish feature extr
 ## Coaching
 
 - Run `pnpm dev` and play 1. f3 e5 2. g4 locally. Check that the coach identifies the threat of Qh4#. Change the explanation level and compare the practice tips.
-- Enable Challenge. Confirm the summary conceals the alternative and the review diagram requires explicit reveal. Request a hint. The suggested piece starts on d8 after analysis. Reveal the feedback, play Qh4# and confirm the new feedback starts hidden.
-- With sharing disabled, verify the browser sends no coaching requests. Enable sharing with the API stopped. Verify local feedback remains visible and legal moves still work.
-- For a provider smoke test, follow [setup](setup.md#optional-ai-coach). Enable sharing on a game you agree to share. Check the provider label and inspect the request for the three move roles and absence of credentials. A timeout or invalid plan leaves the Local label.
+- Confirm the summary and review show the alternative automatically. Request a hint. The suggested piece starts on d8 after analysis. Play Qh4# and confirm the new feedback explains checkmate.
+- Stop the API and play a move. Verify local feedback remains visible and legal moves still work.
+- For a provider smoke test, follow [setup](setup.md#optional-ai-coach). Play a game you agree to share. Check the provider label and inspect the request for the three move roles and absence of credentials. A timeout or invalid plan leaves the Local label.
 
-The API tests mock provider HTTP responses and cover altered references, extra claims, timeout, cache expiry and usage limits. Browser tests use real Stockfish, a local-only API and intercepted model responses. They exercise challenge mode, opt-in sharing, slow and failed requests, the production proxy and narrow screens without contacting cloud services.
+The API tests mock provider HTTP responses and cover altered references, extra claims, timeout, cache expiry and usage limits. Browser tests use real Stockfish, a local-only API and intercepted model responses. They exercise automatic feedback, slow and failed requests, the production proxy and narrow screens without contacting cloud services.
 
 ## Local profile
 
 Use an isolated database per [setup](setup.md#local-profile). Automated tests use disposable SQLite files and synthetic evidence fixtures. No human improvement study was performed.
 
-1. Start Adaptive as White. Import PGN `1. f3 e5 *` and play g4. Wait for Qh4# and grading. Open Profile, save twice and export JSON.
+1. Start a computer game as White. Import PGN `1. f3 e5 *` and play g4. Wait for Qh4# and grading. Open Profile, save twice and export JSON.
 2. Verify one game, two imported plies, the g4 adjustment and the reply settings. Check that error rates remain null and clock groups empty. Restart the API and export again to verify persistence.
 3. Play a local game, resign after both sides move and select your side before saving. Check that only that side contributes. Stop the API and retry export. The board should remain usable.
 4. Restart the API. Cancel deletion and verify history remains. On the disposable database only, confirm deletion and check the next export has no games or ratings.
+
+## Dashboard and training
+
+1. Open Dashboard from the game header. Confirm the game remains in its own tab. With an empty database, expect guidance on saving your first game. Stop the API and refresh. Restart the API and use Refresh to recover.
+2. Start a computer game as White. Select Varied. Import PGN `1. f3 e5 *`, play g4 and wait for Qh4# and all grades. Save through Profile. Refresh Dashboard and choose the saved game.
+3. Use Last, Previous and the notation buttons. Verify the final mate and g4 analysis. If the g4 report has sufficient confidence and a legal alternative, select Practice this move. Try the original move, retry and use Show solution. Return to review. Confirm history stays unchanged.
+4. Check the reported rating and opening estimate after saving assisted games with an entered rating and a completed prediction. Accuracy needs at least three saved games and 12 eligible player moves per window. Compare chart observations with the exported profile. Repeat with a narrow viewport and dark theme.
+5. Start another game with Precise. Check the adaptive history for the selected style. The opening target and 800 ms search budget remain independent of style.
+
+Vitest uses synthetic records for exclusions, chart arithmetic, illegal lines, promotions and style safeguards. Playwright exercises both isolated fixtures and an actual saved Stockfish game through the migrated test API. No human performance claims follow from these tests.

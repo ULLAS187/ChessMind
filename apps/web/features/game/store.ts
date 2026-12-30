@@ -1,4 +1,4 @@
-import type { presets } from "@chessmind/adaptive-engine";
+import type { presets, Personality } from "@chessmind/adaptive-engine";
 import {
   Game,
   type Color,
@@ -11,12 +11,15 @@ import { createStore } from "zustand/vanilla";
 
 export type Opponent = {
   human: Color;
+  personality?: Personality;
   adaptive?: boolean;
   assist?: boolean;
   prior?: number;
   level: keyof typeof presets;
   moveTimeMs: number;
 };
+export const computerDefaults = { adaptive: true, moveTimeMs: 800 } as const;
+
 export type Match = {
   recordId: () => string;
   imported: number;

@@ -69,8 +69,8 @@ export function Difficulty({
           <strong>{percent(state.confidence)}</strong>
         </div>
         <p>
-          Started at {session.start} / {scale}. These estimates apply only to
-          this game. They are not Elo ratings.
+          {session.personality} style. Started at {session.start} / {scale}.
+          These estimates apply only to this game. They are not Elo ratings.
         </p>
         {failed ? (
           <p>
@@ -147,7 +147,7 @@ export function Difficulty({
                   <>
                     <small>
                       Depth {event.searchedDepth} of {event.depth} ·{" "}
-                      {event.moveTimeMs} ms limit · {event.lines.length} lines
+                      {event.lines.length} lines
                     </small>
                     {event.waiting && (
                       <p>
