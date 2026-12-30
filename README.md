@@ -61,4 +61,3 @@ The API has no accounts or authentication. Keep it on loopback. The default setu
 | Verification                         | [Test suite](docs/development/testing.md) · [Local production and Docker](docs/release/local.md) · [Release checklist](docs/release/checklist.md) |
 | Experiments                          | [Training](ml/README.md) · [Rating evaluation](benchmarks/opening-rating.md) · [Simulations and measurements](benchmarks/README.md)               |
 | Project                              | [Engineering guide](AGENTS.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Contribution guide](CONTRIBUTING.md)                        |
-
