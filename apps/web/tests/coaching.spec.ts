@@ -20,8 +20,7 @@ test("feedback and alternatives appear automatically on mobile", async ({
   await expect(coach).toContainText("piece on d8");
 
   await expect(coach).toContainText("Qh4# gives checkmate");
-  await page.getByLabel("Explanation level").selectOption("intermediate");
-  await expect(coach).toContainText("escape squares");
+  await expect(coach.getByRole("combobox")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     320,
   );
@@ -57,7 +56,10 @@ test("slow coaching never blocks the next move or replaces newer feedback", asyn
   const sent = page.waitForRequest("**/api/coaching");
   for (const square of ["e2", "e4"])
     await page.locator('[data-square="' + square + '"]').click();
-  expect((await sent).postDataJSON().played).toBe("e2e4");
+  expect((await sent).postDataJSON()).toMatchObject({
+    played: "e2e4",
+    level: "beginner",
+  });
   const next = page.waitForRequest("**/api/coaching");
   for (const square of ["e7", "e5"])
     await page.locator('[data-square="' + square + '"]').click();
@@ -90,7 +92,7 @@ test("coaching automatically requests and accepts a matching provider plan", asy
     await page.locator('[data-square="' + square + '"]').click();
   const text = page.locator(".coach p");
   await expect(text).toContainText("Ollama", { timeout: 12000 });
-  await expect(text).toContainText("Try two moves");
+  await expect(text).toContainText("Compare two moves");
   expect(calls).toBe(1);
 });
 

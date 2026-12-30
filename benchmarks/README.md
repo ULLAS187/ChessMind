@@ -1,5 +1,7 @@
 # ChessMind benchmarks
 
+See the [Phase 10 quality report](quality.md) for paired 800 ms searches, API timing, held-out prediction checks, volatility and accessibility.
+
 ## Opening rating regression
 
 See the [experiment report](opening-rating.md) for data provenance, split sizes, candidate comparisons and uncertainty. The [research guide](../ml/README.md) explains how to reproduce the run with local PGNs.

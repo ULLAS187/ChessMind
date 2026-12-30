@@ -162,8 +162,12 @@ export function Board({
               }
             }}
           >
-            {i % 8 === 0 && <span className="rank">{square[1]}</span>}
-            {i >= 56 && <span className="file">{square[0]}</span>}
+            {i % 8 === 0 && (
+              <span className="rank" aria-hidden data-coordinate={square[1]} />
+            )}
+            {i >= 56 && (
+              <span className="file" aria-hidden data-coordinate={square[0]} />
+            )}
             {piece && <Piece {...piece} />}
           </button>
         );

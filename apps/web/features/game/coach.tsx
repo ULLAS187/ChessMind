@@ -1,17 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Analysis, Evaluation } from "@chessmind/evaluation";
-import { explain, facts, validate, type Level, type Plan } from "./coaching";
+import { explain, facts, validate, type Plan } from "./coaching";
 
-function Feedback({ report, level }: { report: Analysis; level: Level }) {
+function Feedback({ report }: { report: Analysis }) {
   const [plan, setPlan] = useState<Plan>();
-  const feedback = useMemo(
-    () => explain(report, level, plan),
-    [report, level, plan],
-  );
+  const feedback = useMemo(() => explain(report, plan), [report, plan]);
   useEffect(() => {
     const cancel = new AbortController();
     const signal = AbortSignal.any([cancel.signal, AbortSignal.timeout(6000)]);
-    const payload = facts(report, level);
+    const payload = facts(report);
     async function request() {
       try {
         const response = await fetch("/api/coaching", {
@@ -29,7 +26,7 @@ function Feedback({ report, level }: { report: Analysis; level: Level }) {
     }
     void request();
     return () => cancel.abort();
-  }, [report, level]);
+  }, [report]);
   return (
     <p aria-live="polite">
       <strong>
@@ -66,15 +63,11 @@ function Hint({ current }: { current?: Evaluation }) {
 export function Coach({
   report,
   current,
-  level,
-  setLevel,
   canHint,
   turnKey,
 }: {
   report?: Analysis;
   current?: Evaluation;
-  level: Level;
-  setLevel: (value: Level) => void;
   canHint: boolean;
   turnKey: string;
 }) {
@@ -82,25 +75,13 @@ export function Coach({
     <section className="coach" aria-label="Move coach">
       <div className="coach-controls">
         <strong>Coach</strong>
-        <select
-          aria-label="Explanation level"
-          value={level}
-          onChange={(e) =>
-            setLevel(
-              e.target.value === "intermediate" ? "intermediate" : "beginner",
-            )
-          }
-        >
-          <option value="beginner">Beginner</option>
-          <option value="intermediate">Intermediate</option>
-        </select>
+
         {canHint && <Hint key={turnKey} current={current} />}
       </div>
       {report && (
         <Feedback
-          key={[report.move.before, report.move.uci, level].join(":")}
+          key={[report.move.before, report.move.uci].join(":")}
           report={report}
-          level={level}
         />
       )}
     </section>

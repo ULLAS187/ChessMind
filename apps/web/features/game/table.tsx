@@ -24,7 +24,6 @@ import { connectComputer } from "./computer";
 import { createMatch } from "./store";
 import { connectAnalysis, type AnalysisState } from "./analysis";
 import { EvalBar, Grade, Review } from "./review";
-import type { Level } from "./coaching";
 import { Coach } from "./coach";
 import { Difficulty } from "./difficulty";
 import { GameDialog, type Panel } from "./dialog";
@@ -55,8 +54,6 @@ function Player({
 }
 
 function History({
-  level,
-  setLevel,
   gameId,
   position,
   waiting,
@@ -67,8 +64,6 @@ function History({
 }: {
   position: Position;
   gameId: number;
-  level: Level;
-  setLevel: (value: Level) => void;
   waiting: boolean;
   analysis: AnalysisState;
   human?: Color;
@@ -107,8 +102,6 @@ function History({
   return (
     <>
       <Coach
-        level={level}
-        setLevel={setLevel}
         key={gameId}
         report={latest}
         current={analysis.current}
@@ -201,7 +194,6 @@ function History({
 export function Table() {
   const [store] = useState(createMatch);
   const match = useStore(store);
-  const [level, setLevel] = useState<Level>("beginner");
   const { position, gameId, opponent, status } = match;
   const computerTurn = !!opponent && opponent.human !== position.turn;
   useEffect(() => connectInference(store), [store, gameId]);
@@ -340,8 +332,6 @@ export function Table() {
                 (position.check ? " in check" : " to move")}
         </div>
         <History
-          level={level}
-          setLevel={setLevel}
           gameId={gameId}
           position={position}
           waiting={computerTurn}
@@ -385,12 +375,7 @@ export function Table() {
         </div>
       </aside>
       {report && (
-        <Review
-          level={level}
-          report={report}
-          flipped={flipped}
-          close={() => inspect(null)}
-        />
+        <Review report={report} flipped={flipped} close={() => inspect(null)} />
       )}
       {panel && (
         <GameDialog panel={panel} close={() => show(null)} match={match} />

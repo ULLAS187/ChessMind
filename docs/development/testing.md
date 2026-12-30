@@ -74,7 +74,7 @@ The browser tests script the opening replies and run real Stockfish feature extr
 
 ## Coaching
 
-- Run `pnpm dev` and play 1. f3 e5 2. g4 locally. Check that the coach identifies the threat of Qh4#. Change the explanation level and compare the practice tips.
+- Run `pnpm dev` and play 1. f3 e5 2. g4 locally. Check that the coach identifies the threat of Qh4#. Check that feedback appears without a level selector.
 - Confirm the summary and review show the alternative automatically. Request a hint. The suggested piece starts on d8 after analysis. Play Qh4# and confirm the new feedback explains checkmate.
 - Stop the API and play a move. Verify local feedback remains visible and legal moves still work.
 - For a provider smoke test, follow [setup](setup.md#optional-ai-coach). Play a game you agree to share. Check the provider label and inspect the request for the three move roles and absence of credentials. A timeout or invalid plan leaves the Local label.
@@ -99,3 +99,12 @@ Use an isolated database per [setup](setup.md#local-profile). Automated tests us
 5. Start another game with Precise. Check the adaptive history for the selected style. The opening target and 800 ms search budget remain independent of style.
 
 Vitest uses synthetic records for exclusions, chart arithmetic, illegal lines, promotions and style safeguards. Playwright exercises both isolated fixtures and an actual saved Stockfish game through the migrated test API. No human performance claims follow from these tests.
+
+## Phase 10 quality checks
+
+Use the [quality report](../../benchmarks/quality.md) for measured results, dataset requirements and reproduction. Run `pnpm measure` after the production build. Stop Playwright before starting another suite. The benchmark reuses its ports. No cloud credentials are required.
+
+- Run `pnpm --filter @chessmind/web exec playwright test quality.spec.ts --workers=1` to isolate accessibility, responsive layout and throttled recovery.
+- Run `pnpm --filter @chessmind/web exec vitest run tests/coach-accuracy.test.ts` for the labelled coaching checks.
+- Run `pnpm --filter @chessmind/chess-core exec vitest run positions.test.ts` for the chess-rule fixtures.
+- For manual review, move focus to e2, press Enter, ArrowUp twice and Enter. Confirm e4, visible focus, feedback and the move list. Flip the board and inspect coordinates in both themes. Check keyboard navigation, contrast, chart text alternatives and zoom with a populated dashboard. Screen-reader review remains a separate manual check.

@@ -101,3 +101,7 @@ The game header opens `/dashboard` in a separate tab to preserve the live match.
 The dashboard reconstructs the selected game from its starting FEN and ordered UCI moves using chess core. It compares the resulting SAN, piece, mover and board result with saved fields and checks alternatives on the original positions. An inconsistent line stops review for that game. Review uses the original saved grades. The final result can include a resignation or agreement outside the board state.
 
 Practice uses an isolated board. A drill covers one decision and supports promotion, retry and explicit solution reveal. Matching a saved move does not prove it is uniquely best. No additional engine, cloud request or profile write is required. The export and chart data scale with the entire archive. The browser replays only the selected game.
+
+## Phase 10 verification boundary
+
+The [measurement suite](../../benchmarks/quality.md) uses a separate Playwright configuration with serial execution and the same isolated loopback services as browser tests. It injects the compiled UCI adapter into a test page. No benchmark route ships in the application. The test process reads local holdout labels and computes aggregate errors. The inference endpoint receives opening features only. The controller simulation stays independent of React, database, browser and API.

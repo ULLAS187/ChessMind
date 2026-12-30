@@ -79,6 +79,7 @@ function Trend({
             >
               <CartesianGrid vertical={false} stroke="var(--border)" />
               <XAxis
+                tick={{ fill: "var(--subtle)" }}
                 dataKey="date"
                 tickFormatter={(date) =>
                   new Date(date).toLocaleDateString(undefined, {
@@ -90,6 +91,7 @@ function Trend({
                 minTickGap={24}
               />
               <YAxis
+                tick={{ fill: "var(--subtle)" }}
                 width={42}
                 domain={percent ? [0, 100] : ["auto", "auto"]}
                 fontSize={11}

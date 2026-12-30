@@ -17,7 +17,7 @@ const report = analyze(
     best: moveFacts(move.after, "d8h4"),
   },
 );
-const expected = facts(report, "beginner");
+const expected = facts(report);
 const response = {
   source: "ollama",
   style: "guided",
@@ -28,16 +28,15 @@ const response = {
 };
 
 it("grounds separate pre-move alternatives and post-move threats", () => {
+  expect(expected.level).toBe("beginner");
   expect(expected.reply_motifs).toEqual(["Checkmate"]);
-  expect(explain(report, "beginner")).toContain(
+  expect(explain(report)).toContain(
     "Instead, e4 leaves a legal escape from that check",
   );
-  expect(explain(report, "beginner")).toContain("Qh4# gives checkmate");
+  expect(explain(report)).toContain("Qh4# gives checkmate");
   const plan = validate(response, expected);
   expect(plan?.source).toBe("ollama");
-  expect(explain(report, "intermediate", plan!)).toContain("Can you see why");
-  expect(explain(report, "intermediate")).toContain("escape squares");
-  expect(explain(report, "beginner")).not.toContain("escape squares");
+  expect(explain(report, plan!)).toContain("Can you see why");
 });
 it.each([
   { played: "a1a8" },
@@ -57,9 +56,7 @@ it("explains a missed mate from the mover's perspective", () => {
     depth: 12,
     best: moveFacts(played.after, "e2e4"),
   });
-  expect(explain(missed, "beginner")).toContain(
-    "Instead, Qh4# gives checkmate",
-  );
+  expect(explain(missed)).toContain("Instead, Qh4# gives checkmate");
 });
 
 it("does not promise a defense if the same mating reply still works", () => {
@@ -78,5 +75,14 @@ it("does not promise a defense if the same mating reply still works", () => {
       best: moveFacts(played.after, "d8h4"),
     },
   );
-  expect(explain(losing, "beginner")).not.toContain("legal escape");
+  expect(explain(losing)).not.toContain("legal escape");
+});
+
+it("explains a quiet alternative in plain English", () => {
+  const quiet = analyze(move, report.before, {
+    score: { unit: "cp", value: -140 },
+    depth: 12,
+    best: moveFacts(move.after, "e5e4"),
+  });
+  expect(explain(quiet)).toContain("try moving the pawn from e2 to e4 (e4)");
 });

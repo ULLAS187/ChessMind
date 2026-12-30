@@ -135,9 +135,9 @@ Validate every move at the core boundary. Tie asynchronous results to game and p
 ## Move feedback
 
 1. The history panel selects the latest human report. The coach renders verified local feedback immediately.
-2. The browser automatically sends the report facts and level through the same-origin coaching proxy.
+2. The browser automatically sends the report facts and beginner level through the same-origin coaching proxy.
 3. FastAPI checks the schema and cache. Within budget it requests a structured plan from the configured provider. Invalid plans use deterministic defaults.
-4. The browser checks role-specific move references and the allowed style and tip before rendering. It never displays raw provider text. Changing level, replacing a report or starting a game cancels the pending browser request. An upstream request already sent may finish within its deadline.
+4. The browser checks role-specific move references and the allowed style and tip before rendering. It never displays raw provider text. Replacing a report or starting a game cancels the pending browser request. An upstream request already sent may finish within its deadline.
 
 ## Local profile
 

@@ -8,7 +8,7 @@ Chess core validates each UCI move against its own position. The played move and
 
 Stockfish supplies the grade evidence, score changes and preferred moves. Deterministic logic supplies checks, checkmate, knight forks, promotions and en passant. The coach uses SAN from these reports. For a mating reply, it also replays the alternative on a separate board. It checks whether that exact reply remains legal, still gives check and leaves a legal defense. This comparison makes no claim about other replies. It can describe a higher evaluation without inventing a tactical reason. Separate searches can disagree. Low-confidence reports warrant caution.
 
-Beginner explanations favor simple language. Intermediate feedback can quantify centipawn loss and prompt calculation of candidate lines. Hints use the current position's verified candidate origin when available. Otherwise they suggest a general search strategy. A move clears the hint.
+The game and move review always use beginner explanations. The web client requests the beginner level from the API. Hints use the current position's verified candidate origin when available. Otherwise they suggest a general search strategy. A move clears the hint.
 
 ## Optional provider
 

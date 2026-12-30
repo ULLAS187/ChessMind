@@ -62,3 +62,7 @@ Local storage is unencrypted. Anyone with access to the running services or file
 ## Dashboard
 
 Run `pnpm install --frozen-lockfile` after updating. Follow [local profile setup](#local-profile) and open http://127.0.0.1:3000/dashboard. The dashboard uses [Recharts 3.11.3](https://github.com/recharts/recharts) with [react-is 19.3.1](https://www.npmjs.com/package/react-is), both MIT licensed. The latter matches the locked React version. The dashboard uses the existing local database and needs no coaching credentials.
+
+## Quality tooling
+
+The web workspace pins [axe-core 4.14.1](https://github.com/dequelabs/axe-core) as a development dependency (MPL-2.0). Playwright injects it only into test pages. Use the locked Chromium test environment for CPU throttling. See [verification](testing.md#phase-10-quality-checks).

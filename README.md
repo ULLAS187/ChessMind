@@ -6,7 +6,7 @@ ChessMind aims to challenge players at their current level, explain mistakes usi
 
 **Adaptive opponent.** Choose **Play computer**, pick a starting level and start a game. Select the target below Stockfish to inspect recent move quality, confidence, adjustments and reply settings. The [controller](docs/algorithms/adaptive-difficulty.md) uses your live moves in this game. A new game or import resets the estimate.
 
-**Move coach.** Choose Beginner or Intermediate for feedback after each analyzed player move. Use **Hint** for a clue. Feedback appears immediately after analysis. The browser automatically sends move facts to the configured API. Coaching stays local by default. [Configure the API](docs/development/setup.md#optional-ai-coach) to use Gemini or Ollama. See [how feedback stays grounded](docs/algorithms/coaching.md).
+**Move coach.** Get plain-English feedback after each analyzed player move. Use **Hint** for a clue. Feedback appears immediately after analysis. The browser automatically sends move facts to the configured API. Coaching stays local by default. [Configure the API](docs/development/setup.md#optional-ai-coach) to use Gemini or Ollama. See [how feedback stays grounded](docs/algorithms/coaching.md).
 
 **Live move analysis.** Play a move or import a game. Select a graded move in history to inspect the score change, centipawn loss, estimated win chance change and verified tactics. When a stronger alternative is available, toggle its arrow on the pre-move diagram. Positive evaluation scores favor White. See [move classification](docs/algorithms/move-classification.md) for assumptions and limitations.
 
@@ -17,6 +17,8 @@ Play by tapping, clicking, dragging or using the keyboard. Flip the board, choos
 **Local profile.** [Prepare the database](docs/development/setup.md#local-profile), run both services and choose **Profile** after a finished game. Save your side, export all games and statistics as JSON, or delete the saved profile. See [evidence rules](docs/algorithms/player-rating.md#local-player-history).
 
 **[Player dashboard](http://127.0.0.1:3000/dashboard).** Open Dashboard to review saved games, compare ratings and accuracy, and replay missed opportunities. Refresh after saving. [Practice and review](docs/development/testing.md#dashboard-and-training) use local history. Choose Balanced, Precise or Varied when starting a computer game. All three [playing styles](docs/algorithms/opponent-selection.md#playing-styles) adapt to your play.
+
+**[Quality measurements](benchmarks/quality.md).** Run `pnpm measure` after building for paired Stockfish searches and local inference timings. The rating check requires the prepared January holdout.
 
 ## Run locally
 

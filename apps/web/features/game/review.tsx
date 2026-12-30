@@ -7,7 +7,7 @@ import {
   type Score,
   type Analysis,
 } from "@chessmind/evaluation";
-import { explain, type Level } from "./coaching";
+import { explain } from "./coaching";
 import { Piece } from "./board";
 
 function format(score: Score) {
@@ -143,14 +143,12 @@ function Diagram({ report, flipped }: { report: Analysis; flipped: boolean }) {
 }
 
 export function Review({
-  level,
   report,
   flipped,
   close,
 }: {
   report: Analysis;
   flipped: boolean;
-  level: Level;
   close: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -188,7 +186,7 @@ export function Review({
           <X size={18} />
         </button>
       </div>
-      <p>{explain(report, level)}</p>
+      <p>{explain(report)}</p>
       {motifs.length > 0 && <p>{motifs.join(" · ")}</p>}
       <dl>
         <dt>White evaluation</dt>

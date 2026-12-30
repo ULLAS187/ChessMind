@@ -122,11 +122,11 @@ header .wrap > div:first-child svg {
 }
 .board .light {
   background: #f1eedc;
-  color: #50735a;
+  color: #304838;
 }
 .board .dark {
   background: #779b7c;
-  color: #fffbea;
+  color: #102317;
 }
 .board .previous {
   box-shadow: inset 0 0 0 100px #ece64880;
@@ -150,6 +150,9 @@ header .wrap > div:first-child svg {
 .board .piece {
   position: absolute;
   filter: drop-shadow(0 2px 1px #1a321915);
+}
+.board [data-coordinate]::before {
+  content: attr(data-coordinate);
 }
 .rank,
 .file {
@@ -768,7 +771,6 @@ dialog p[role="alert"] {
   justify-content: space-between;
   gap: 6px;
 }
-.coach select,
 .play .coach button {
   background: var(--tint);
   color: var(--brand);

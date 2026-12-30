@@ -1,35 +1,23 @@
-import { Game, toUci } from "@chessmind/chess-core";
+import { Game, side, toUci } from "@chessmind/chess-core";
 import type { Analysis } from "@chessmind/evaluation";
 
-export type Level = "beginner" | "intermediate";
 const tips = {
-  beginner: {
-    safety: "Which squares around your king need protection?",
-    candidates: "Try two moves in your head before choosing one.",
-    forcing: "Look for checks and captures for both sides.",
-    replay: "Imagine the board after your opponent moves.",
-  },
-  intermediate: {
-    safety: "Check escape squares and lines into your king before committing.",
-    candidates:
-      "Compare candidate moves against the strongest response to each.",
-    forcing:
-      "Calculate forcing replies before evaluating quieter continuations.",
-    replay:
-      "Replay the position from the other side and identify its best plan.",
-  },
+  safety: "Which squares around your king need protection?",
+  candidates: "Compare two moves and ask how your opponent might reply.",
+  forcing: "Look for checks and captures for both sides.",
+  replay: "What would you play if you were your opponent?",
 };
-type Tip = keyof typeof tips.beginner;
+type Tip = keyof typeof tips;
 export type Plan = {
   style: "guided" | "direct";
   tip: Tip;
   source: "gemini" | "ollama" | "local";
 };
 
-export function facts(report: Analysis, level: Level) {
+export function facts(report: Analysis) {
   const { move, after, alternative, grade, motifs, cp, confidence } = report;
   return {
-    level,
+    level: "beginner" as const,
     grade,
     played: move.uci,
     alternative: alternative?.uci ?? null,
@@ -58,7 +46,7 @@ export function validate(
     v.reply !== expected.reply ||
     (v.source !== "gemini" && v.source !== "ollama" && v.source !== "local") ||
     typeof v.tip !== "string" ||
-    !Object.hasOwn(tips.beginner, v.tip)
+    !Object.hasOwn(tips, v.tip)
   )
     return null;
   return { style: v.style, tip: v.tip as Tip, source: v.source };
@@ -69,32 +57,36 @@ function tactic(motifs: string[]) {
   if (motifs.includes("Knight fork"))
     return "attacks two or more major targets with one knight";
   if (motifs.includes("Double check")) return "checks the king with two pieces";
-  if (motifs.includes("Check")) return "forces a response to check";
+  if (motifs.includes("Check")) return "puts the king in check";
   if (motifs.includes("Promotion")) return "turns a pawn into a new piece";
   if (motifs.includes("En passant")) return "captures a pawn en passant";
 }
 
-function assessment(report: Analysis, level: Level) {
-  const { move, grade, motifs, cp, after } = report;
+function assessment(report: Analysis) {
+  const { move, grade, motifs, after } = report;
   if (motifs.includes("Checkmate")) return move.san + " gives checkmate.";
   if (grade === "Forced") return move.san + " was the only legal move.";
   const action = tactic(motifs);
   if (action) return move.san + " " + action + ".";
   if (grade === "Missed mate")
-    return "Stockfish saw a forced mate before " + move.san + ".";
+    return (
+      side(move.color) +
+      " could have forced checkmate instead of playing " +
+      move.san +
+      "."
+    );
   if (after.score.unit === "mate")
     return after.score.winner === move.color
-      ? "Stockfish sees a forced mate for the mover."
-      : "Stockfish sees a forced mate against the mover after " +
+      ? side(move.color) + " can force checkmate."
+      : side(after.score.winner) +
+          " can force checkmate after " +
           move.san +
           ".";
   if (grade === "Escaped mate")
-    return "Stockfish no longer sees a forced mate against the mover.";
-  if (grade === "Best") return move.san + " matched the engine’s first choice.";
-  if (level === "intermediate" && cp !== null)
-    return move.san + " cost an estimated " + cp + " centipawns.";
-  if (grade === "Good") return move.san + " gave up little or no advantage.";
-  return "Stockfish found a better option than " + move.san + ".";
+    return side(move.color) + " escaped the checkmate threat.";
+  if (grade === "Best") return move.san + " was the best move Stockfish found.";
+  if (grade === "Good") return move.san + " was a good move.";
+  return move.san + " gave the other side a better chance.";
 }
 
 // Only describe a defense after checking the same reply on the alternative board.
@@ -118,7 +110,37 @@ function defense(report: Analysis) {
       : "keeps that reply from giving check";
 }
 
-export function explain(report: Analysis, level: Level, plan?: Plan) {
+function suggestion(move: NonNullable<Analysis["alternative"]>) {
+  if (move.san.startsWith("O-O"))
+    return (
+      "try castling " +
+      (move.san.startsWith("O-O-O") ? "queenside" : "kingside") +
+      " (" +
+      move.san +
+      ")"
+    );
+  const pieces: Record<string, string> = {
+    K: "king",
+    Q: "queen",
+    R: "rook",
+    B: "bishop",
+    N: "knight",
+  };
+  const piece = pieces[move.san.charAt(0)] ?? "pawn";
+  return (
+    "try moving the " +
+    piece +
+    " from " +
+    move.from +
+    " to " +
+    move.to +
+    " (" +
+    move.san +
+    ")"
+  );
+}
+
+export function explain(report: Analysis, plan?: Plan) {
   const { move, grade, after, alternative, motifs, confidence } = report;
   const reply = after.best;
   const threat = reply && tactic(reply.motifs);
@@ -126,7 +148,7 @@ export function explain(report: Analysis, level: Level, plan?: Plan) {
   const mateAgainst =
     after.score.unit === "mate" && after.score.winner !== move.color;
   const guided = plan?.style === "guided" && confidence !== "Low";
-  const sentences = [assessment(report, level)];
+  const sentences = [assessment(report)];
   if (motifs.includes("Checkmate"))
     return sentences[0] + " The king has no legal escape.";
   if (reply && (threat || mateAgainst))
@@ -136,7 +158,7 @@ export function explain(report: Analysis, level: Level, plan?: Plan) {
         ", " +
         reply.san +
         " " +
-        (threat || "starts the mating line") +
+        (threat || "sets up checkmate") +
         ".",
     );
   if (alternative) {
@@ -144,19 +166,23 @@ export function explain(report: Analysis, level: Level, plan?: Plan) {
       defense(report) ||
       missed ||
       (grade === "Missed mate"
-        ? "starts the mating line"
+        ? "sets up checkmate"
         : mateAgainst
-          ? "was the engine’s first choice in the earlier position"
-          : "scored higher in the engine comparison");
-    sentences.push(
-      guided
-        ? "Can you see why Stockfish preferred " + alternative.san + "?"
-        : "Instead, " + alternative.san + " " + why + ".",
-    );
+          ? "was the best move Stockfish found"
+          : "would have left you in a better position");
+    if (!missed && !mateAgainst && grade !== "Missed mate" && !guided) {
+      sentences[0] =
+        "Instead of " + move.san + ", " + suggestion(alternative) + ".";
+    } else
+      sentences.push(
+        guided
+          ? "Can you see why Stockfish preferred " + alternative.san + "?"
+          : "Instead, " + alternative.san + " " + why + ".",
+      );
     if (guided) sentences.push("It " + why + ".");
   }
   if (confidence === "Low" && sentences.length < 4)
-    sentences.push("Treat this short or inconsistent search cautiously.");
+    sentences.push("A longer search might give a different answer.");
   if (sentences.length < 4) {
     const tip =
       plan?.tip ??
@@ -167,7 +193,7 @@ export function explain(report: Analysis, level: Level, plan?: Plan) {
           : alternative
             ? "candidates"
             : "replay");
-    sentences.push(tips[level][tip]);
+    sentences.push(tips[tip]);
   }
 
   return sentences.join(" ");
