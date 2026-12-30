@@ -1,6 +1,35 @@
 # Architecture
 
-## Implemented in Phase 0
+## Runtime boundaries
+
+```mermaid
+flowchart TB
+    subgraph Browser
+        UI[Board and game store] <--> Core[Chess rules]
+        UI <--> Engine[Stockfish WASM workers]
+        Engine --> Grading[Move evaluation]
+        Grading --> Adaptive[Adaptive controller]
+        Adaptive --> UI
+        Grading --> Feedback[Local coach]
+        Feedback --> UI
+        Review[Dashboard and practice] --> Core
+    end
+    subgraph LocalMachine[Local services]
+        Web[Next.js on 127.0.0.1 port 3000]
+        API[FastAPI on 127.0.0.1 port 8000]
+        Web <-->|HTTP| API
+        API <-->|Profile only| DB[(SQLite)]
+        Model[Numeric opening model] --> API
+    end
+    UI <-->|Assets, optional inference and explicit saves| Web
+    Review <-->|Profile export| Web
+    Feedback <-->|Move facts and validated plans| Web
+    API -.->|Optional provider| Provider[Local Ollama or cloud Gemini]
+```
+
+The default configuration keeps play and coaching on the local machine. Cloud coaching requires explicit API configuration. Only the API needs provider credentials or database access. Training runs separately under [ml](../../ml/README.md). The production API loads coefficients without a training runtime. See [data flow](data-flow.md) and [production options](../release/local.md).
+
+## Phase 0 service check
 
 The pnpm workspace owns web development and root commands. uv isolates the Python service under apps/api. Each ecosystem has its own lockfile. Next.js renders the status page on demand, using a server-only environment value for API discovery. The page remains usable when the service is down. FastAPI supplies a typed, stateless liveness response. This arrangement exercises the process boundary without browser CORS settings, a database or secrets.
 

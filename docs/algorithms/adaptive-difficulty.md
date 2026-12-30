@@ -41,13 +41,19 @@ step = 20 * 0.22 * drive * confidence * weight[0]
 target = min(20, max(0, target + min(1, max(-1, step))))
 ```
 
-Zero total weight holds the previous state. Mean quality between 66% and 78% leaves the target steady. Each update moves at most one point. Old errors can still lower the target after a good move. The history shows the trend, before and after targets, quality and confidence.
+Zero total weight holds the previous state. Without model assistance, mean quality between 66% and 78% leaves the target steady. Each update moves at most one point. Old errors can still lower the target after a good move. The history shows the trend, before and after targets, quality and confidence.
 
 All thresholds are experimental. Pass a copy of `defaults` with overrides to `update`, `settings` and `choose` for experiments. Keep positive scales, a positive integer window and probabilities in [0, 1]. Starting levels live in `presets`. See [reply selection](opponent-selection.md) and [seeded simulations](../../benchmarks/README.md#controller-comparison).
 
+## Worked example
+
+Start Club at 10 with an empty window and no model. Assume a full-depth Best move in a balanced middlegame with 30 legal choices, no recapture, no motif and no long pause. Quality and evidence weight are both 1. Spread is zero and confidence is 1/4. Drive is 1 − 0.72 − 0.06 = 0.22. The target rises by 20 × 0.22 × 0.22 × 0.25 = 0.242, to 10.242.
+
+A second identical observation gives total weight 1.84 and confidence 0.46. Its step is 0.44528. A forced reply contributes nothing. The [search depth](opponent-selection.md) still rounds to 13 at 10.68728. A higher target can therefore affect candidate selection before it changes depth.
+
 ## Optional opening estimate
 
-The [January model](../../ml/MODEL_CARD.md) supplies a weak signal after ten full moves. The optional prior is a player-entered long-term Lichess rating (100–4000) kept in memory. Without a prior, use the model alone. Without a valid prediction, keep the original heuristic step.
+The [January model](../../ml/MODEL_CARD.md) supplies a weak signal after ten full moves. The optional prior is a player-entered long-term Lichess rating (100–4000) held in memory until the game is discarded or explicitly saved. Saving can persist both the prior and prediction in the local profile. Without a prior, use the model alone. Without a valid prediction, keep the original heuristic step.
 
 Experimental defaults use the following equations. Clamp fractions to [0, 1] and signed corrections to [−1, 1].
 

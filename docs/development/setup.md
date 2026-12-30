@@ -18,7 +18,7 @@ If the API is unavailable, check `curl -f http://127.0.0.1:8000/health`, the con
 
 The lockfiles record exact resolutions. Check [Next.js installation](https://nextjs.org/docs/app/getting-started/installation), [Tailwind with Next.js](https://tailwindcss.com/docs/installation/framework-guides/nextjs), [pnpm](https://pnpm.io/installation), [uv](https://docs.astral.sh/uv/getting-started/installation/), [FastAPI](https://fastapi.tiangolo.com/tutorial/), [Vitest](https://vitest.dev/guide/) and [Playwright](https://playwright.dev/docs/intro) when updating. Keep CI tool pins aligned.
 
-Next.js 16 and React 19 provide the App Router. Tailwind 4 uses PostCSS. Lucide supplies interface icons. FastAPI uses Pydantic 2 for the response schema and Uvicorn for ASGI. The knight illustration is original SVG. See package manifests and lockfiles for tooling and transitive dependencies. Defer shadcn/ui until a shared component is needed and Docker until release preparation.
+Next.js 16 and React 19 provide the App Router. Tailwind 4 uses PostCSS. Lucide supplies interface icons. FastAPI uses Pydantic 2 for the response schema and Uvicorn for ASGI. The knight illustration is original SVG. See package manifests and lockfiles for tooling and transitive dependencies. See [local production and Docker](../release/local.md) for isolated verification.
 
 Phase 1 uses [chess.js 1.4.0](https://github.com/jhlywa/chess.js) (BSD-2-Clause) for rules, [react-chessboard 5.12.4](https://github.com/Clariity/react-chessboard) (MIT) for piece rendering and [Zustand 5.1.1](https://github.com/pmndrs/zustand) (MIT) for per-game state. The web runtime uses React 19 and Node 22. Keep upstream notices with distributed code and review piece artwork attribution before release.
 
@@ -36,7 +36,7 @@ The pinned [chess 2.1.0](https://pypi.org/project/chess/2.1.0/) distribution pro
 
 ## Optional AI coach
 
-Local feedback needs no credentials. The API uses the existing locked [HTTPX](https://www.python-httpx.org/) 0.28.1 dependency (BSD-3-Clause) at runtime for asynchronous provider requests. Choose one provider in the API process environment. Restart the API after changing settings.
+Local feedback needs no credentials. The API uses the existing locked [HTTPX](https://www.python-httpx.org/) 0.29.0 dependency (BSD-3-Clause) at runtime for asynchronous provider requests. Choose one provider in the API process environment. Restart the API after changing settings.
 
 - **Gemini**. Set `CHESSMIND_COACH=gemini`, `CHESSMIND_COACH_MODEL` to a supported model ID without the models/ prefix and `GEMINI_API_KEY` through your server-side secret manager. Use a model supporting [structured JSON output](https://ai.google.dev/gemini-api/docs/structured-output). Keep the key out of web environment files, shell history and Git.
 - **Ollama**. Run Ollama on 127.0.0.1 port 11434 with an installed local model supporting [structured output](https://docs.ollama.com/capabilities/structured-outputs). Set `CHESSMIND_COACH=ollama` and `CHESSMIND_COACH_MODEL` to its installed tag. Use a local model for private play. Slow starts may exceed the four-second deadline.

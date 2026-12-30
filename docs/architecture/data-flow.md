@@ -102,27 +102,39 @@ After 850 ms or an analysis failure the playing worker uses the last available t
 
 See the [training protocol](../algorithms/player-rating.md) and [observed results](../../benchmarks/opening-rating.md).
 
-## Future game loop
+## From move to review
 
 ```mermaid
-flowchart LR
-    UI --> Core[Chess core]
-    Core --> Worker[UCI worker]
-    Worker --> Eval[Move evaluation]
-    Eval --> Controller[Adaptive controller]
-    Eval --> Features --> Inference
-    Inference -. estimate .-> Controller
-    Worker --> Candidates --> Controller
-    Controller --> Core
-    Core --> UI
-    Eval --> Coaching --> Validation --> UI
-    Eval --> History --> Profile
-    Profile --> Controller
-    Profile --> Coaching
-    Profile --> Review
+sequenceDiagram
+    participant Game as Live game
+    participant Coach as Browser coach
+    participant Web as Next.js proxy
+    participant API as FastAPI
+    participant DB as SQLite
+    participant Review as Dashboard
+    Game->>Coach: Latest player report
+    Coach-->>Game: Immediate local explanation
+    Coach->>Web: POST /api/coaching
+    Web->>API: POST /coaching
+    API-->>Web: Local or validated provider plan
+    Web-->>Coach: Plan if available
+    Coach-->>Game: Update only for current report
+    opt Explicit save after result and completed analysis
+        Game->>Web: POST /api/profile
+        Web->>API: POST /profile/games
+        API->>DB: Insert or compare existing UUID
+        API-->>Web: 204 on insert or identical retry
+        Web-->>Game: Save status
+    end
+    Review->>Web: GET /api/profile
+    Web->>API: GET /profile/export
+    API->>DB: Read games in save order
+    DB-->>API: Snapshots
+    API-->>Web: Version, derived profile and games
+    Web-->>Review: Replay and practice locally
 ```
 
-Validate every move at the core boundary. Tie asynchronous results to game and position identifiers. Keep optional inference and coaching bounded by timeouts. Default to local private storage when history arrives.
+The coach request runs independently of opponent search and saving. Each new game starts with fresh evidence. Saved history informs the dashboard only. Neither practice attempts nor saved ratings automatically change live difficulty.
 
 ## Assisted games
 

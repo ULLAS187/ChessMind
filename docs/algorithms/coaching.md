@@ -19,3 +19,9 @@ The browser renders only its own verified chess facts and approved teaching lang
 ## Adaptive challenge
 
 The [adaptive controller](adaptive-difficulty.md) raises the challenge in response to sustained strong play. Feedback and alternatives remain visible. Each graded move also has a local explanation in move review, including earlier moves that finished analysis out of order.
+
+## Reading the source label
+
+**Local** identifies the explanation currently shown. It appears immediately, including while a provider request is pending. It can remain after a timeout, rejected response, cache miss with no provider, or exhausted budget. It gives no guarantee that a provider saw no facts. **Gemini** and **Ollama** identify validated plans, including cached ones. Set `CHESSMIND_COACH=local` in the [API environment](../development/setup.md#optional-ai-coach) to disable provider calls.
+
+The [API fallback](../../apps/api/app/coaching.py) uses direct style. It prioritizes king safety when facing mate, then forcing moves for reply or alternative motifs, candidate comparison for an alternative and replay otherwise. The [browser](../../apps/web/features/game/coaching.ts) suppresses guided questions at Low confidence. Checkmate ends the explanation with the absence of an escape.

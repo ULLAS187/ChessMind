@@ -15,8 +15,6 @@ coverage/
 *.db
 .DS_Store
 
-ROADMAP.md
-CHANGELOG.md
 /apps/web/public/stockfish/
 
 /ml/data/

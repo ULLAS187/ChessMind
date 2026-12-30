@@ -108,3 +108,15 @@ Use the [quality report](../../benchmarks/quality.md) for measured results, data
 - Run `pnpm --filter @chessmind/web exec vitest run tests/coach-accuracy.test.ts` for the labelled coaching checks.
 - Run `pnpm --filter @chessmind/chess-core exec vitest run positions.test.ts` for the chess-rule fixtures.
 - For manual review, move focus to e2, press Enter, ArrowUp twice and Enter. Confirm e4, visible focus, feedback and the move list. Flip the board and inspect coordinates in both themes. Check keyboard navigation, contrast, chart text alternatives and zoom with a populated dashboard. Screen-reader review remains a separate manual check.
+
+## Release screenshots
+
+After the production build and Chromium setup above, stop any other Playwright run. From the root, run the following command to replace the three PNGs in `docs/images`.
+
+```sh
+pnpm --filter @chessmind/web exec playwright test --config screenshots.config.ts
+```
+
+The [capture tests](../../apps/web/tests/release.capture.ts) reuse the production servers, a new temporary SQLite file and local coaching. Chromium uses a 1320 × 960 viewport and full-page capture. The light game imports the Ruy Lopez through 5...Be7 and plays 6.Re1. The dark game imports 1.f3 e5, plays 2.g4, checks the mating reply and opens the alternative diagram. Saving that game supplies the dashboard review. No mock responses or personal profiles are used. Inspect each PNG for clipping and readable text. Scores and alternatives can vary with search timing.
+
+The API suite also [tests the documented JSON examples](../../apps/api/tests/test_documentation.py) against a migrated disposable database. Finish with the [local production checks](../release/local.md) and [release checklist](../release/checklist.md).

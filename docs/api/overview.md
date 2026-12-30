@@ -1,5 +1,7 @@
 # Local API
 
+## GET /health
+
 `GET /health` returns HTTP 200 and JSON when the ChessMind API process responds.
 
 ```json
@@ -57,6 +59,8 @@ The browser sends JSON through `/api/coaching`. Example after 1. f3 e5 2. g4 wit
 }
 ```
 
+### Local response
+
 HTTP 200 returns a structured coaching plan. An unconfigured service returns the following deterministic result for that input.
 
 ```json
@@ -89,3 +93,113 @@ Next.js maps POST, GET and DELETE at `/api/profile` to save, export and clear re
 ### Dashboard compatibility
 
 The dashboard uses the existing version 1 export. Game records accept an optional `personality` of `Balanced`, `Precise` or `Varied`. Older snapshots load with a null personality. The JSON column requires no new migration. Refresh the dashboard after saving or deleting games in another tab. Closing the tab clears the in-memory review.
+
+## Calling the services
+
+Start with the [local setup](../development/setup.md#local-profile). Use `http://127.0.0.1:8000` for FastAPI and `http://127.0.0.1:3000` for the web routes. Set `Content-Type: application/json` for requests with bodies. All profile routes require a loopback Host. The web proxy also checks the profile header. Neither check authenticates a user. Any local client with access to the API can read or clear the entire profile.
+
+| FastAPI             | Web equivalent      | Success        |
+| ------------------- | ------------------- | -------------- |
+| GET /health         | /status page        | 200 liveness   |
+| POST /inference     | POST /api/inference | 200 prediction |
+| POST /coaching      | POST /api/coaching  | 200 plan       |
+| POST /profile/games | POST /api/profile   | 204 empty      |
+| GET /profile        | Direct API only     | 200 summary    |
+| GET /profile/export | GET /api/profile    | 200 export     |
+| DELETE /profile     | DELETE /api/profile | 204 empty      |
+
+For read-only inspection, try these requests.
+
+```sh
+curl -fsS http://127.0.0.1:8000/health
+curl -fsS http://127.0.0.1:8000/profile
+curl -fsS -H 'X-ChessMind: profile' http://127.0.0.1:3000/api/profile
+```
+
+### Save example
+
+This synthetic contract fixture starts one move before checkmate. POST it only to a disposable database. Supply a fresh lowercase UUID for another game. A retry must preserve every field.
+
+```json
+{
+  "game_id": "8f83efa8-2af0-4ccb-9798-e59071513fac",
+  "player": "b",
+  "mode": "local",
+  "starting_fen": "rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2",
+  "imported": 0,
+  "result": "0-1",
+  "reason": "Checkmate",
+  "moves": [
+    {
+      "color": "b",
+      "piece": "q",
+      "san": "Qh4#",
+      "uci": "d8h4",
+      "phase": "opening",
+      "analysis": {
+        "grade": "Best",
+        "confidence": "Full depth",
+        "cp": null,
+        "change": 0,
+        "alternative": null,
+        "motifs": ["Checkmate"],
+        "reply_motifs": []
+      }
+    }
+  ]
+}
+```
+
+### Summary example
+
+After that single save in an empty database, GET /profile returns the following summary. Null rates mean insufficient evidence. Export wraps this object under `profile` alongside `version: 1` and a `games` array. Each entry has an ISO 8601 UTC `saved_at` and a validated `game` including defaulted optional fields. There is no pagination or JSON restore endpoint.
+
+```json
+{
+  "saved_games": 1,
+  "overall": {
+    "games": 1,
+    "moves": 1,
+    "errors": 0,
+    "error_rate": null,
+    "recurring": null
+  },
+  "ratings": [],
+  "progress": [],
+  "recurring_tactics": {},
+  "phase": {
+    "opening": {
+      "games": 1,
+      "moves": 1,
+      "errors": 0,
+      "error_rate": null,
+      "recurring": null
+    }
+  },
+  "piece": {
+    "q": {
+      "games": 1,
+      "moves": 1,
+      "errors": 0,
+      "error_rate": null,
+      "recurring": null
+    }
+  },
+  "clock": {}
+}
+```
+
+### Errors and recovery
+
+FastAPI uses JSON with a `detail` field, for example `{"detail":"Invalid game"}`. The web proxies can return empty error bodies. Check status first.
+
+| Status | Meaning and next action                                                                                                                                                                                     |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 403    | Check the profile Host and web header. Keep both services on loopback.                                                                                                                                      |
+| 409    | A different game already uses that ID. Inspect the export before retrying.                                                                                                                                  |
+| 413    | Web body limit exceeded. Limits count JavaScript string units after decoding.                                                                                                                               |
+| 415    | Coaching proxy requires application/json.                                                                                                                                                                   |
+| 422    | Check fields against OpenAPI. FastAPI returns Invalid opening, Invalid coaching facts or Invalid game.                                                                                                      |
+| 503    | Check process availability, model integrity or database migration and write access. Coaching and inference proxies also map upstream validation errors to 503. The profile proxy preserves upstream errors. |
+
+Provider failure can still return 200 with `source: "local"`. A Local label alone cannot tell whether a cloud request was attempted. Use local mode on the API to keep coaching facts on the machine.
